@@ -1,0 +1,2198 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>กิจกรรมล่าล้างแต้ม C L I M A X</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans Thai', sans-serif;
+      background-color: #f6f2fc;
+      background-image:
+        radial-gradient(circle at 12% 16%, rgba(147, 197, 253, 0.28), transparent 40%),
+        radial-gradient(circle at 86% 18%, rgba(249, 168, 212, 0.26), transparent 42%),
+        radial-gradient(circle at 20% 84%, rgba(216, 180, 254, 0.26), transparent 44%),
+        radial-gradient(circle at 85% 82%, rgba(165, 243, 252, 0.24), transparent 42%),
+        linear-gradient(135deg, #f3f7ff 0%, #fdf2f8 50%, #f5f0ff 100%);
+      background-attachment: fixed;
+      color: #36294a;
+      overflow-x: hidden;
+    }
+
+    /* Soft Pastel Ambient Lens Flare Layer (Sky, Pink, Lavender) */
+    .pastel-flare-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .flare-orb-pink {
+      position: absolute;
+      top: -85px;
+      right: 6%;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(244, 114, 182, 0.22) 0%, rgba(251, 207, 232, 0.08) 50%, transparent 74%);
+      border-radius: 9999px;
+      filter: blur(22px);
+    }
+    .flare-orb-lavender {
+      position: absolute;
+      top: 32%;
+      left: -110px;
+      width: 440px;
+      height: 440px;
+      background: radial-gradient(circle, rgba(192, 132, 252, 0.2) 0%, rgba(221, 214, 254, 0.08) 52%, transparent 75%);
+      border-radius: 9999px;
+      filter: blur(24px);
+    }
+    .flare-orb-sky {
+      position: absolute;
+      bottom: -95px;
+      right: 18%;
+      width: 430px;
+      height: 430px;
+      background: radial-gradient(circle, rgba(125, 211, 252, 0.24) 0%, rgba(186, 230, 253, 0.09) 52%, transparent 75%);
+      border-radius: 9999px;
+      filter: blur(22px);
+    }
+    .flare-streak {
+      position: absolute;
+      top: 68px;
+      left: -4%;
+      width: 58%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(186, 230, 253, 0.85), rgba(249, 168, 212, 0.55), rgba(216, 180, 254, 0.45), transparent);
+      transform: rotate(-10deg);
+      filter: blur(1px);
+    }
+
+    /* Translucent Pastel Glass Panels (Sky-Pink-Lavender Tint) */
+    .pink-glass {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.84) 0%, rgba(252, 244, 252, 0.8) 50%, rgba(244, 248, 255, 0.82) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(216, 180, 254, 0.42);
+      box-shadow: 0 12px 32px -12px rgba(109, 40, 217, 0.1), 0 4px 12px -4px rgba(236, 72, 153, 0.06);
+    }
+
+    /* Soft Pastel Ambient Lens Flare Layer */
+    .pastel-flare-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .flare-orb-pink {
+      position: absolute;
+      top: -90px;
+      left: -80px;
+      width: 380px;
+      height: 380px;
+      background: radial-gradient(circle, rgba(244, 114, 182, 0.24) 0%, rgba(249, 168, 212, 0.08) 48%, transparent 72%);
+      border-radius: 9999px;
+      filter: blur(18px);
+    }
+    .flare-orb-lavender {
+      position: absolute;
+      top: 18%;
+      right: -110px;
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(192, 132, 252, 0.2) 0%, rgba(165, 180, 252, 0.07) 50%, transparent 74%);
+      border-radius: 9999px;
+      filter: blur(22px);
+    }
+    .flare-orb-sky {
+      position: absolute;
+      bottom: -100px;
+      left: 24%;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(125, 211, 252, 0.18) 0%, rgba(253, 224, 71, 0.08) 52%, transparent 75%);
+      border-radius: 9999px;
+      filter: blur(20px);
+    }
+    .flare-streak {
+      position: absolute;
+      top: 72px;
+      left: -5%;
+      width: 55%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), rgba(244, 114, 182, 0.45), transparent);
+      transform: rotate(-12deg);
+      filter: blur(1px);
+    }
+
+    /* Translucent Soft Pink Glass Panels */
+    .pink-glass {
+      background-color: rgba(255, 249, 252, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(244, 114, 182, 0.24);
+      box-shadow: 0 10px 30px -10px rgba(190, 24, 93, 0.08);
+    }
+
+    /* Floating Birthday Bubble Animation & Dragging */
+    @keyframes gentleFloat {
+      0%, 100% { margin-top: 0px; }
+      50% { margin-top: -5px; }
+    }
+    .birthday-bubble-wrapper {
+      position: fixed;
+      z-index: 45;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, left, top;
+      animation: gentleFloat 4.2s ease-in-out infinite;
+    }
+    .birthday-bubble-wrapper.is-dragging {
+      transition: none !important;
+      animation: none !important;
+      cursor: grabbing;
+    }
+    .birthday-drag-handle {
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+    .birthday-drag-handle:active {
+      cursor: grabbing;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24 selection:bg-pink-300 selection:text-pink-950">
+  <!-- Ambient Pastel Lens Flare Background -->
+  <div class="pastel-flare-layer" aria-hidden="true">
+    <div class="flare-orb-pink"></div>
+    <div class="flare-orb-lavender"></div>
+    <div class="flare-orb-sky"></div>
+    <div class="flare-streak"></div>
+  </div>
+
+  <!-- Main App Root -->
+  <div id="app" class="relative z-10"></div>
+
+  <!-- Firebase & Application Script -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import { getAuth, signInWithCustomToken, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+    import { getFirestore, doc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+    // =========================================================================
+    // CONSTANTS & INITIAL EXCEL DATA (92 MEMBERS)
+    // =========================================================================
+    const MONTHS_FISCAL = [
+      { key: 'oct', label: 'ต.ค. (Oct)', full: 'ตุลาคม', num: 10 },
+      { key: 'nov', label: 'พ.ย. (Nov)', full: 'พฤศจิกายน', num: 11 },
+      { key: 'dec', label: 'ธ.ค. (Dec)', full: 'ธันวาคม', num: 12 },
+      { key: 'jan', label: 'ม.ค. (Jan)', full: 'มกราคม', num: 1 },
+      { key: 'feb', label: 'ก.พ. (Feb)', full: 'กุมภาพันธ์', num: 2 },
+      { key: 'mar', label: 'มี.ค. (Mar)', full: 'มีนาคม', num: 3 },
+      { key: 'apr', label: 'เม.ย. (Apr)', full: 'เมษายน', num: 4 },
+      { key: 'may', label: 'พ.ค. (May)', full: 'พฤษภาคม', num: 5 },
+      { key: 'jun', label: 'มิ.ย. (Jun)', full: 'มิถุนายน', num: 6 },
+      { key: 'jul', label: 'ก.ค. (Jul)', full: 'กรกฎาคม', num: 7 },
+      { key: 'aug', label: 'ส.ค. (Aug)', full: 'สิงหาคม', num: 8 },
+      { key: 'sep', label: 'ก.ย. (Sep)', full: 'กันยายน', num: 9 },
+    ];
+
+    const EGG_PRIZES = [60, 50, 50, 30, 30, 30, 30, 30, 20, 20];
+
+    const INITIAL_RULES = {
+      summary: [
+        "1. กิจกรรมล่าล้างแต้มกิลด์ CLIMAX จัดขึ้นเพื่อสะสมคะแนนความร่วมมือในการทำเควสและกิจกรรมของกิลด์",
+        "2. นับคะแนนรายเดือน ตัดยอดทุกสิ้นเดือน และประกาศผลรางวัลไข่ประจำเดือน (อันดับ 1-10)",
+        "3. สมาชิกที่มีสถานะ 'Freeze' หรือ 'หัวกิลเควส' รวมถึง ดัช (Şrˊsйακє) จะถูกยกเว้นจากการรับรางวัลอันดับรายเดือนและรายปี แต่คะแนนทั้งหมดยังคงถูกนำไปรวมใน 'แต้มกิลด์ทั้งหมดเดือนนี้'",
+        "4. รางวัลสะสมรายปี (รอบ ต.ค. - ก.ย.): สมาชิกที่ทำแต้มสะสมรวมครบ 45,000 แต้มขึ้นไป จะมีรายชื่อขึ้นทำเนียบผู้พิชิตและได้รับรางวัลพิเศษประจำปี",
+        "5. การคำนวณแต้มที่ทำได้ในแต่ละเดือน = แต้มรวมสะสมปัจจุบัน ลบด้วย แต้มรวมสะสมของเดือนก่อนหน้า"
+      ],
+      annual: [
+        "• รอบการสะสมคะแนนรายปี เริ่มตั้งแต่วันที่ 1 ตุลาคม ถึง 30 กันยายน ของทุกปี (รีเซ็ตคะแนนสะสมรายปีใหม่ทุกวันที่ 1 ตุลาคม)",
+        "• เกณฑ์การผ่านเป้าหมายรายปี: สะสมแต้มครบ 45,000 แต้ม ภายในรอบปี (ต.ค. - ก.ย.)",
+        "• ผู้ที่ทำครบ 45,000 แต้ม ชื่อตัวละครจะปรากฏในตารางเกียรติยศหน้าแรกโดยอัตโนมัติ (ยกเว้นรายชื่อที่อยู่ในเงื่อนไขยกเว้น)"
+      ],
+      rewards: [
+        "• รางวัลไข่ประจำเดือน (10 อันดับ): อันดับ 1 รับ 60 ฟอง | อันดับ 2-3 รับ 50 ฟอง | อันดับ 4-8 รับ 30 ฟอง | อันดับ 9-10 รับ 20 ฟอง",
+        "• การแลกเปลี่ยนเป็นของช็อป DIY: อัตรา 1 ฟอง = 100 คุ้กกี้ (เช่น 60 ฟอง = 6,000 คุ้กกี้ / 50 ฟอง = 5,000 คุ้กกี้ / 30 ฟอง = 3,000 คุ้กกี้ / 20 ฟอง = 2,000 คุ้กกี้)",
+        "• การสะสมแต้มเงินรางวัลตรงนี้สะสมได้เพียง 3 เดือน เท่านั้น",
+        "• เพื่อสิทธิประโยชน์ของทุกคน เมื่อครบ 3 เดือน หรือได้ตามเป้าหมายที่ตั้งไว้แล้ว ให้ติดต่อเพื่อขอของ เช่น ไข่ หรือ ของในช็อป DIY (วันที่นัดหัวกิลจะกำหนดให้ในเดือนที่ 3 ของการสะสม)",
+        "• แต่หากใครไม่ประสงค์สะสมแต้มต้องการรับเลย สามารถรับได้ในเดือนที่ได้รางวัล วันที่จะกำหนดโดยหลักคือ วันที่ 15 และ 30",
+        "• เพื่อไม่ให้เป็นการเสียสิทธิ์อย่าลืมติดตามวันที่รับไอเทมด้วยนะครับ เพราะเลย 3 เดือน ตารางจะเคลียร์อัตโนมัติ (เมื่อถึงวันที่ 1 ของเดือนใหม่ที่ชนรอบ 3 เดือน)"
+      ]
+    };
+
+    const RAW_MEMBERS = [
+      { id: 'm1', nickname: 'ดัช', ign: 'Şrˊsйακє', birthday: '', status: 'หัวกิลเควส', prevMonthTotal: 155966, currentMonthTotal: 162165 },
+      { id: 'm2', nickname: 'โอ๊ต', ign: 'OΛТΛZ', birthday: '', status: 'ปกติ', prevMonthTotal: 39188, currentMonthTotal: 42147 },
+      { id: 'm3', nickname: 'ตังเม', ign: 'MΛYSΛˉ', birthday: '', status: 'ปกติ', prevMonthTotal: 44643, currentMonthTotal: 47000 },
+      { id: 'm4', nickname: 'ปัน', ign: 'Pυипყ', birthday: '', status: 'ปกติ', prevMonthTotal: 45198, currentMonthTotal: 47228 },
+      { id: 'm5', nickname: 'แพรว', ign: 'Zυeи', birthday: '', status: 'ปกติ', prevMonthTotal: 37328, currentMonthTotal: 39224 },
+      { id: 'm6', nickname: 'แอน', ign: 'Mαяιеʟˊ', birthday: '', status: 'ปกติ', prevMonthTotal: 32510, currentMonthTotal: 34376 },
+      { id: 'm7', nickname: 'มุก', ign: 'Pıммч', birthday: '', status: 'ปกติ', prevMonthTotal: 54952, currentMonthTotal: 56758 },
+      { id: 'm8', nickname: 'แบมบี้', ign: 'Hеявαʟιѕт', birthday: '', status: 'ปกติ', prevMonthTotal: 37694, currentMonthTotal: 39340 },
+      { id: 'm9', nickname: 'เอิร์ธ', ign: 'Eαгтнz', birthday: '', status: 'ปกติ', prevMonthTotal: 46539, currentMonthTotal: 48155 },
+      { id: 'm10', nickname: 'พี', ign: 'Ρее', birthday: '', status: 'ปกติ', prevMonthTotal: 38262, currentMonthTotal: 39815 },
+      { id: 'm11', nickname: 'เจิน', ign: 'Wеηđy', birthday: '', status: 'ปกติ', prevMonthTotal: 29489, currentMonthTotal: 30956 },
+      { id: 'm12', nickname: 'เกด', ign: 'Аяeиα', birthday: '', status: 'ปกติ', prevMonthTotal: 37918, currentMonthTotal: 39377 },
+      { id: 'm13', nickname: 'โอ๊ะโอ', ign: 'Oнон', birthday: '', status: 'ปกติ', prevMonthTotal: 19952, currentMonthTotal: 21350 },
+      { id: 'm14', nickname: 'ไอซ์', ign: 'Lαvепđеяz', birthday: '', status: 'ปกติ', prevMonthTotal: 42731, currentMonthTotal: 44123 },
+      { id: 'm15', nickname: 'พีค', ign: 'HɪᴅΞ', birthday: '', status: 'ปกติ', prevMonthTotal: 30016, currentMonthTotal: 31325 },
+      { id: 'm16', nickname: 'นุ่ม', ign: 'HоωŁ', birthday: '', status: 'ปกติ', prevMonthTotal: 36304, currentMonthTotal: 37530 },
+      { id: 'm17', nickname: 'ฟิม', ign: 'FΛLʟЕи', birthday: '', status: 'ปกติ', prevMonthTotal: 26395, currentMonthTotal: 27610 },
+      { id: 'm18', nickname: 'เจเจ', ign: 'JΞJΞ', birthday: '', status: 'ปกติ', prevMonthTotal: 49339, currentMonthTotal: 50545 },
+      { id: 'm19', nickname: 'เต้', ign: 'Đrαgоηіzε', birthday: '', status: 'ปกติ', prevMonthTotal: 31618, currentMonthTotal: 32820 },
+      { id: 'm20', nickname: 'เต๊นท์', ign: 'Jαıпєя', birthday: '', status: 'ปกติ', prevMonthTotal: 15994, currentMonthTotal: 17118 },
+      { id: 'm21', nickname: 'เพชร', ign: 'Oтєяo', birthday: '', status: 'ปกติ', prevMonthTotal: 25667, currentMonthTotal: 26780 },
+      { id: 'm22', nickname: 'มาย', ign: 'Lγих', birthday: '', status: 'ปกติ', prevMonthTotal: 49449, currentMonthTotal: 50526 },
+      { id: 'm23', nickname: 'เอ', ign: 'Iиƒэяио', birthday: '', status: 'ปกติ', prevMonthTotal: 25398, currentMonthTotal: 26458 },
+      { id: 'm24', nickname: 'มิ้ง', ign: 'Aтнεиa', birthday: '', status: 'ปกติ', prevMonthTotal: 30594, currentMonthTotal: 31564 },
+      { id: 'm25', nickname: 'พิม', ign: 'Eʟʟιε', birthday: '', status: 'ปกติ', prevMonthTotal: 10305, currentMonthTotal: 11264 },
+      { id: 'm26', nickname: 'เตย', ign: 'Iгıѕ', birthday: '', status: 'ปกติ', prevMonthTotal: 29873, currentMonthTotal: 30824 },
+      { id: 'm27', nickname: 'นุช', ign: 'Cнʟоё', birthday: '', status: 'ปกติ', prevMonthTotal: 15457, currentMonthTotal: 16395 },
+      { id: 'm28', nickname: 'กิ๊ฟ', ign: 'Bιипιе', birthday: '', status: 'ปกติ', prevMonthTotal: 38268, currentMonthTotal: 39186 },
+      { id: 'm29', nickname: 'เบิร์ด', ign: 'Jσhηηy', birthday: '', status: 'ปกติ', prevMonthTotal: 42374, currentMonthTotal: 43229 },
+      { id: 'm30', nickname: 'บาส', ign: 'Pʟυм', birthday: '', status: 'ปกติ', prevMonthTotal: 15435, currentMonthTotal: 16266 },
+      { id: 'm31', nickname: 'ไนซ์', ign: 'Ѕнıи', birthday: '', status: 'ปกติ', prevMonthTotal: 30221, currentMonthTotal: 31026 },
+      { id: 'm32', nickname: 'มุก', ign: 'Fʟεx', birthday: '', status: 'ปกติ', prevMonthTotal: 13648, currentMonthTotal: 14451 },
+      { id: 'm33', nickname: 'เอ๋ย', ign: 'Аяʟєттє', birthday: '', status: 'ปกติ', prevMonthTotal: 31618, currentMonthTotal: 32419 },
+      { id: 'm34', nickname: 'ออม', ign: 'Dιαие', birthday: '', status: 'ปกติ', prevMonthTotal: 34406, currentMonthTotal: 35161 },
+      { id: 'm35', nickname: 'อ๋อม', ign: 'Rаєʟyıи', birthday: '', status: 'ปกติ', prevMonthTotal: 12951, currentMonthTotal: 13697 },
+      { id: 'm36', nickname: 'ต้า', ign: 'Кυяо', birthday: '', status: 'ปกติ', prevMonthTotal: 25134, currentMonthTotal: 25838 },
+      { id: 'm37', nickname: 'เจน', ign: 'Hеʟıx', birthday: '', status: 'ปกติ', prevMonthTotal: 14568, currentMonthTotal: 15254 },
+      { id: 'm38', nickname: 'นิ', ign: 'Bυzz', birthday: '', status: 'ปกติ', prevMonthTotal: 27772, currentMonthTotal: 28447 },
+      { id: 'm39', nickname: 'ส้ม', ign: 'Lαεʟ', birthday: '', status: 'ปกติ', prevMonthTotal: 35383, currentMonthTotal: 36045 },
+      { id: 'm40', nickname: 'แฮม', ign: 'Кαуʟе', birthday: '', status: 'ปกติ', prevMonthTotal: 31722, currentMonthTotal: 32383 },
+      { id: 'm41', nickname: 'คิ้ม', ign: 'Cʟαяα', birthday: '', status: 'ปกติ', prevMonthTotal: 25293, currentMonthTotal: 25949 },
+      { id: 'm42', nickname: 'มาย', ign: 'Gʟoяıα', birthday: '', status: 'ปกติ', prevMonthTotal: 12556, currentMonthTotal: 13191 },
+      { id: 'm43', nickname: 'เอมมี่', ign: 'Dεʟıʟαн', birthday: '', status: 'ปกติ', prevMonthTotal: 42318, currentMonthTotal: 42917 },
+      { id: 'm44', nickname: 'บาส', ign: 'Sραяк', birthday: '', status: 'ปกติ', prevMonthTotal: 13137, currentMonthTotal: 13734 },
+      { id: 'm45', nickname: 'หมิว', ign: 'Pιxιе', birthday: '', status: 'ปกติ', prevMonthTotal: 23540, currentMonthTotal: 24115 },
+      { id: 'm46', nickname: 'มีน', ign: 'Fαтe', birthday: '', status: 'ปกติ', prevMonthTotal: 24383, currentMonthTotal: 24943 },
+      { id: 'm47', nickname: 'คิม', ign: 'Mαятıи', birthday: '', status: 'ปกติ', prevMonthTotal: 18592, currentMonthTotal: 19152 },
+      { id: 'm48', nickname: 'บิว', ign: 'Кαуп', birthday: '', status: 'ปกติ', prevMonthTotal: 48441, currentMonthTotal: 48996 },
+      { id: 'm49', nickname: 'ปิง', ign: 'Hехα', birthday: '', status: 'ปกติ', prevMonthTotal: 30016, currentMonthTotal: 30562 },
+      { id: 'm50', nickname: 'โบว์', ign: 'Iяıѕe', birthday: '', status: 'ปกติ', prevMonthTotal: 28163, currentMonthTotal: 28706 },
+      { id: 'm51', nickname: 'แอนดี้', ign: 'Cяеє', birthday: '', status: 'ปกติ', prevMonthTotal: 38262, currentMonthTotal: 38798 },
+      { id: 'm52', nickname: 'ท็อป', ign: 'Vıρeя', birthday: '', status: 'ปกติ', prevMonthTotal: 44123, currentMonthTotal: 44643 },
+      { id: 'm53', nickname: 'ตังเม', ign: 'Nаđıα', birthday: '', status: 'ปกติ', prevMonthTotal: 31722, currentMonthTotal: 32234 },
+      { id: 'm54', nickname: 'จูน', ign: 'Jυnε', birthday: '', status: 'ปกติ', prevMonthTotal: 39188, currentMonthTotal: 39698 },
+      { id: 'm55', nickname: 'จูน', ign: 'Aтнαи', birthday: '', status: 'ปกติ', prevMonthTotal: 29489, currentMonthTotal: 29998 },
+      { id: 'm56', nickname: 'ไอซ์', ign: 'Cαʟıѕтα', birthday: '', status: 'ปกติ', prevMonthTotal: 16266, currentMonthTotal: 16768 },
+      { id: 'm57', nickname: 'โฟล์ค', ign: 'Етнaи', birthday: '', status: 'ปกติ', prevMonthTotal: 14568, currentMonthTotal: 15064 },
+      { id: 'm58', nickname: 'มิ้น', ign: 'Kαяıиα', birthday: '', status: 'ปกติ', prevMonthTotal: 10305, currentMonthTotal: 10786 },
+      { id: 'm59', nickname: 'เต้', ign: 'Hυптeя', birthday: '', status: 'ปกติ', prevMonthTotal: 44123, currentMonthTotal: 44599 },
+      { id: 'm60', nickname: 'เอฟ', ign: 'Cяαzу', birthday: '', status: 'ปกติ', prevMonthTotal: 26395, currentMonthTotal: 26868 },
+      { id: 'm61', nickname: 'ต้น', ign: 'Gяαу', birthday: '', status: 'ปกติ', prevMonthTotal: 25667, currentMonthTotal: 26121 },
+      { id: 'm62', nickname: 'เนย', ign: 'Fαтαʟ', birthday: '', status: 'ปกติ', prevMonthTotal: 23540, currentMonthTotal: 23989 },
+      { id: 'm63', nickname: 'มด', ign: 'Rеvıvе', birthday: '', status: 'ปกติ', prevMonthTotal: 13648, currentMonthTotal: 14091 },
+      { id: 'm64', nickname: 'นัท', ign: 'Cнαѕe', birthday: '', status: 'ปกติ', prevMonthTotal: 28163, currentMonthTotal: 28593 },
+      { id: 'm65', nickname: 'แบม', ign: 'Mαяıα', birthday: '', status: 'ปกติ', prevMonthTotal: 34406, currentMonthTotal: 34828 },
+      { id: 'm66', nickname: 'ฟลุ๊ค', ign: 'Đαяκ', birthday: '', status: 'ปกติ', prevMonthTotal: 31722, currentMonthTotal: 32136 },
+      { id: 'm67', nickname: 'แก้ม', ign: 'Cнʟoe', birthday: '', status: 'ปกติ', prevMonthTotal: 18592, currentMonthTotal: 19002 },
+      { id: 'm68', nickname: 'กิ๊ฟ', ign: 'Mеʟоđу', birthday: '', status: 'ปกติ', prevMonthTotal: 35383, currentMonthTotal: 35785 },
+      { id: 'm69', nickname: 'เบส', ign: 'Aхel', birthday: '', status: 'ปกติ', prevMonthTotal: 31618, currentMonthTotal: 32018 },
+      { id: 'm70', nickname: 'ปาล์ม', ign: 'Nαтнaи', birthday: '', status: 'ปกติ', prevMonthTotal: 42318, currentMonthTotal: 42702 },
+      { id: 'm71', nickname: 'มายด์', ign: 'Cнαяʟoттe', birthday: '', status: 'ปกติ', prevMonthTotal: 29873, currentMonthTotal: 30255 },
+      { id: 'm72', nickname: 'ปอนด์', ign: 'Eмıʟy', birthday: '', status: 'ปกติ', prevMonthTotal: 12951, currentMonthTotal: 13329 },
+      { id: 'm73', nickname: 'ป๊อป', ign: 'Zαcн', birthday: '', status: 'ปกติ', prevMonthTotal: 30594, currentMonthTotal: 30972 },
+      { id: 'm74', nickname: 'กอล์ฟ', ign: 'Bяαđ', birthday: '', status: 'ปกติ', prevMonthTotal: 27772, currentMonthTotal: 28141 },
+      { id: 'm75', nickname: 'ตูน', ign: 'Gяαce', birthday: '', status: 'ปกติ', prevMonthTotal: 25293, currentMonthTotal: 25661 },
+      { id: 'm76', nickname: 'เจน', ign: 'Oʟıvıα', birthday: '', status: 'ปกติ', prevMonthTotal: 15994, currentMonthTotal: 16358 },
+      { id: 'm77', nickname: 'นุ่น', ign: 'Hαииαн', birthday: '', status: 'ปกติ', prevMonthTotal: 46539, currentMonthTotal: 46888 },
+      { id: 'm78', nickname: 'เจมส์', ign: 'Lυcαѕ', birthday: '', status: 'ปกติ', prevMonthTotal: 24383, currentMonthTotal: 24725 },
+      { id: 'm79', nickname: 'แป้ง', ign: 'Vıvıαи', birthday: '', status: 'ปกติ', prevMonthTotal: 32510, currentMonthTotal: 32844 },
+      { id: 'm80', nickname: 'เมย์', ign: 'Sαяαн', birthday: '', status: 'ปกติ', prevMonthTotal: 39188, currentMonthTotal: 39511 },
+      { id: 'm81', nickname: 'มิว', ign: 'Eʟʟα', birthday: '', status: 'ปกติ', prevMonthTotal: 38268, currentMonthTotal: 38585 },
+      { id: 'm82', nickname: 'เบนซ์', ign: 'Jαcκ', birthday: '', status: 'ปกติ', prevMonthTotal: 42374, currentMonthTotal: 42685 },
+      { id: 'm83', nickname: 'พลอย', ign: 'Sорнıα', birthday: '', status: 'ปกติ', prevMonthTotal: 37694, currentMonthTotal: 37995 },
+      { id: 'm84', nickname: 'มิ้นท์', ign: 'Mıα', birthday: '', status: 'ปกติ', prevMonthTotal: 36304, currentMonthTotal: 36600 },
+      { id: 'm85', nickname: 'ฟ้า', ign: 'Аvα', birthday: '', status: 'ปกติ', prevMonthTotal: 25398, currentMonthTotal: 25689 },
+      { id: 'm86', nickname: 'บีม', ign: 'Lıαм', birthday: '', status: 'ปกติ', prevMonthTotal: 25134, currentMonthTotal: 25410 },
+      { id: 'm87', nickname: 'บอส', ign: 'Nоαн', birthday: '', status: 'ปกติ', prevMonthTotal: 15457, currentMonthTotal: 15725 },
+      { id: 'm88', nickname: 'กิ๊ก', ign: 'Амєʟıα', birthday: '', status: 'Freeze', prevMonthTotal: 37918, currentMonthTotal: 38181 },
+      { id: 'm89', nickname: 'บิ๊ก', ign: 'Wıʟʟıαм', birthday: '', status: 'Freeze', prevMonthTotal: 37328, currentMonthTotal: 37583 },
+      { id: 'm90', nickname: 'อาร์ม', ign: 'Jαмeѕ', birthday: '', status: 'Freeze', prevMonthTotal: 19952, currentMonthTotal: 20198 },
+      { id: 'm91', nickname: 'ป๊อปอาย', ign: 'Beиjαмıи', birthday: '', status: 'Freeze', prevMonthTotal: 15435, currentMonthTotal: 15670 },
+      { id: 'm92', nickname: 'เอิร์น', ign: 'Hαяρeя', birthday: '', status: 'Freeze', prevMonthTotal: 30221, currentMonthTotal: 30445 }
+    ].map((m) => ({
+      ...m,
+      prevRank: null,
+      monthlyHistory: { oct: 0, nov: 0, dec: m.prevMonthTotal, jan: m.currentMonthTotal, feb: 0, mar: 0, apr: 0, may: 0, jun: 0, jul: 0, aug: 0, sep: 0 },
+      rewardSlots: [
+        { slotIndex: 1, monthLabel: 'ธ.ค.', eggs: 0, cookies: 0, claimed: false, rewardType: 'egg', updatedAt: '' },
+        { slotIndex: 2, monthLabel: 'ม.ค.', eggs: 0, cookies: 0, claimed: false, rewardType: 'egg', updatedAt: '' },
+        { slotIndex: 3, monthLabel: 'ก.พ.', eggs: 0, cookies: 0, claimed: false, rewardType: 'egg', updatedAt: '' }
+      ]
+    }));
+
+    // =========================================================================
+    // APPLICATION STATE
+    // =========================================================================
+    const state = {
+      user: null,
+      loading: true,
+      syncStatus: 'connecting',
+      members: JSON.parse(JSON.stringify(RAW_MEMBERS)),
+      rules: JSON.parse(JSON.stringify(INITIAL_RULES)),
+      monthLabels: { prevPrev: 'พ.ย. 69', prev: 'ธ.ค.', current: 'ม.ค.' },
+      rewardSlotMonths: { slot1: 'ธ.ค.', slot2: 'ม.ค.', slot3: 'ก.พ.' },
+      lastAutoResetMonth: '',
+      activeTab: 'home',
+      isAdmin: false,
+      showAdminModal: false,
+      adminError: '',
+      searchQuery: '',
+      memberModal: null, // { mode: 'add' | 'edit', member: {...} }
+      ruleModal: null,   // { section: 'summary' | 'annual' | 'rewards', text: '' }
+      confirmModal: null, // { title, message, actionType, payload }
+      toast: null,
+      birthdayBubbleCollapsed: false,
+      bubblePos: null // { left, top } once dragged by user
+    };
+
+    // =========================================================================
+    // FIREBASE INITIALIZATION
+    // =========================================================================
+    let db = null;
+    let auth = null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'climax-guild-tracker';
+
+    try {
+      const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+      if (firebaseConfig && firebaseConfig.apiKey) {
+        const fbApp = initializeApp(firebaseConfig);
+        auth = getAuth(fbApp);
+        db = getFirestore(fbApp);
+
+        const initAuth = async () => {
+          try {
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+              await signInWithCustomToken(auth, __initial_auth_token);
+            } else {
+              await signInAnonymously(auth);
+            }
+          } catch (err) {
+            state.syncStatus = 'local';
+            state.loading = false;
+            renderApp();
+          }
+        };
+        initAuth();
+
+        onAuthStateChanged(auth, (u) => {
+          state.user = u;
+          if (!u) return;
+          const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'guildState', 'main');
+          onSnapshot(docRef, (snap) => {
+            if (snap.exists()) {
+              const d = snap.data();
+              if (d.members) state.members = d.members;
+              if (d.rules) state.rules = d.rules;
+              if (d.monthLabels) state.monthLabels = d.monthLabels;
+              if (d.rewardSlotMonths) state.rewardSlotMonths = d.rewardSlotMonths;
+              if (d.lastAutoResetMonth) state.lastAutoResetMonth = d.lastAutoResetMonth;
+            } else {
+              setDoc(docRef, {
+                members: state.members,
+                rules: state.rules,
+                monthLabels: state.monthLabels,
+                rewardSlotMonths: state.rewardSlotMonths,
+                lastAutoResetMonth: ''
+              }).catch(() => {});
+            }
+            state.syncStatus = 'synced';
+            state.loading = false;
+            checkFirstDayAutoReset();
+            renderApp();
+          }, () => {
+            state.syncStatus = 'local';
+            state.loading = false;
+            renderApp();
+          });
+        });
+      } else {
+        throw new Error('No Firebase config');
+      }
+    } catch (e) {
+      // Fallback to localStorage if standalone offline HTML
+      const savedLocal = localStorage.getItem('climax_guild_state_v1');
+      if (savedLocal) {
+        try {
+          const parsed = JSON.parse(savedLocal);
+          if (parsed.members) state.members = parsed.members;
+          if (parsed.rules) state.rules = parsed.rules;
+          if (parsed.monthLabels) state.monthLabels = parsed.monthLabels;
+          if (parsed.rewardSlotMonths) state.rewardSlotMonths = parsed.rewardSlotMonths;
+          if (parsed.lastAutoResetMonth) state.lastAutoResetMonth = parsed.lastAutoResetMonth;
+        } catch (err) {}
+      }
+      state.syncStatus = 'local';
+      state.loading = false;
+      checkFirstDayAutoReset();
+    }
+
+    async function persistState() {
+      localStorage.setItem('climax_guild_state_v1', JSON.stringify({
+        members: state.members,
+        rules: state.rules,
+        monthLabels: state.monthLabels,
+        rewardSlotMonths: state.rewardSlotMonths,
+        lastAutoResetMonth: state.lastAutoResetMonth
+      }));
+
+      if (db && state.user) {
+        try {
+          state.syncStatus = 'saving';
+          const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'guildState', 'main');
+          await setDoc(docRef, {
+            members: state.members,
+            rules: state.rules,
+            monthLabels: state.monthLabels,
+            rewardSlotMonths: state.rewardSlotMonths,
+            lastAutoResetMonth: state.lastAutoResetMonth
+          });
+          state.syncStatus = 'synced';
+        } catch (err) {
+          state.syncStatus = 'local';
+        }
+      }
+    }
+
+    function showToast(msg, type = 'success') {
+      state.toast = { msg, type };
+      renderApp();
+      setTimeout(() => {
+        state.toast = null;
+        renderApp();
+      }, 3200);
+    }
+
+    function checkFirstDayAutoReset() {
+      const now = new Date();
+      if (now.getDate() !== 1) return;
+      const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      if (state.lastAutoResetMonth === monthKey) return;
+
+      let changed = false;
+      state.members = state.members.map((m) => {
+        const slots = m.rewardSlots || [];
+        if (slots.length === 3 && slots.every((s) => (Number(s.eggs) || 0) > 0)) {
+          changed = true;
+          return {
+            ...m,
+            rewardSlots: [
+              { ...slots[1], slotIndex: 1 },
+              { ...slots[2], slotIndex: 2 },
+              { slotIndex: 3, monthLabel: '', eggs: 0, cookies: 0, claimed: false, rewardType: 'egg', updatedAt: monthKey }
+            ]
+          };
+        }
+        return m;
+      });
+      if (changed) {
+        state.lastAutoResetMonth = monthKey;
+        persistState();
+      }
+    }
+
+    // =========================================================================
+    // HELPER COMPUTATIONS & BIRTHDAY PARSER
+    // =========================================================================
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function isMemberExcluded(m) {
+      const nick = (m.nickname || '').trim();
+      const ign = (m.ign || '').trim();
+      const status = (m.status || '').trim();
+      if (nick === 'ดัช' || ign === 'Şrˊsйακє') return true;
+      if (status === 'Freeze' || status === 'หัวกิลเควส') return true;
+      return false;
+    }
+
+    function parseBirthdayMatch(bdayStr, targetMonthNum) {
+      if (!bdayStr || !String(bdayStr).trim()) return null;
+      const raw = String(bdayStr).trim();
+      const monthKeywords = [
+        { num: 1, keys: ['ม.ค.', 'มค', 'มกรา', 'jan'] },
+        { num: 2, keys: ['ก.พ.', 'กพ', 'กุมภา', 'feb'] },
+        { num: 3, keys: ['มี.ค.', 'มีค', 'มีนา', 'mar'] },
+        { num: 4, keys: ['เม.ย.', 'เมย', 'เมษา', 'apr'] },
+        { num: 5, keys: ['พ.ค.', 'พค', 'พฤษภา', 'may'] },
+        { num: 6, keys: ['มิ.ย.', 'มิย', 'มิถุนา', 'jun'] },
+        { num: 7, keys: ['ก.ค.', 'กค', 'กรกฎา', 'jul'] },
+        { num: 8, keys: ['ส.ค.', 'สค', 'สิงหา', 'aug'] },
+        { num: 9, keys: ['ก.ย.', 'กย', 'กันยา', 'sep'] },
+        { num: 10, keys: ['ต.ค.', 'ตค', 'ตุลา', 'oct'] },
+        { num: 11, keys: ['พ.ย.', 'พย', 'พฤศจิกา', 'nov'] },
+        { num: 12, keys: ['ธ.ค.', 'ธค', 'ธันวา', 'dec'] },
+      ];
+
+      const lower = raw.toLowerCase();
+      let detectedMonth = null;
+      let detectedDay = 99;
+
+      for (const mk of monthKeywords) {
+        if (mk.keys.some((k) => lower.includes(k))) {
+          detectedMonth = mk.num;
+          const dayMatch = raw.match(/(\d{1,2})/);
+          if (dayMatch) detectedDay = parseInt(dayMatch[1], 10);
+          break;
+        }
+      }
+
+      if (!detectedMonth) {
+        const slashMatch = raw.match(/^(\d{1,2})[\/\-](\d{1,2})/);
+        if (slashMatch) {
+          detectedDay = parseInt(slashMatch[1], 10);
+          detectedMonth = parseInt(slashMatch[2], 10);
+        }
+      }
+
+      if (detectedMonth === targetMonthNum) {
+        return { day: detectedDay, display: raw };
+      }
+      return null;
+    }
+
+    function getComputedData() {
+      const enriched = state.members.map((m) => {
+        const earnedThisMonth = Math.max(0, (Number(m.currentMonthTotal) || 0) - (Number(m.prevMonthTotal) || 0));
+        const hist = m.monthlyHistory || {};
+        const annualSum = MONTHS_FISCAL.reduce((sum, mo) => sum + (Number(hist[mo.key]) || 0), 0);
+        const excluded = isMemberExcluded(m);
+        return { ...m, earnedThisMonth, annualSum, excluded };
+      });
+
+      const monthlyLeaderboard = enriched
+        .filter((m) => !m.excluded)
+        .sort((a, b) => b.earnedThisMonth - a.earnedThisMonth)
+        .slice(0, 10)
+        .map((m, idx) => ({
+          ...m,
+          rank: idx + 1,
+          eggReward: EGG_PRIZES[idx] || 0
+        }));
+
+      const annualAchievers = enriched
+        .filter((m) => !m.excluded && (Number(m.currentMonthTotal) >= 45000 || m.annualSum >= 45000))
+        .sort((a, b) => b.currentMonthTotal - a.currentMonthTotal);
+
+      const totalGuildPoints = enriched.reduce((sum, m) => sum + m.earnedThisMonth, 0);
+
+      const now = new Date();
+      const currentMonthNum = now.getMonth() + 1;
+      const currentMonthObj = MONTHS_FISCAL.find((mo) => mo.num === currentMonthNum) || { full: 'เดือนนี้', label: '' };
+      const birthdayMembers = enriched
+        .map((m) => {
+          const match = parseBirthdayMatch(m.birthday, currentMonthNum);
+          return match ? { ...m, bdaySort: match.day, bdayDisplay: match.display } : null;
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.bdaySort - b.bdaySort);
+
+      return { enriched, monthlyLeaderboard, annualAchievers, totalGuildPoints, currentMonthObj, birthdayMembers };
+    }
+
+    // =========================================================================
+    // SVG LOGOS
+    // =========================================================================
+    function renderTouchLogo() {
+      return `
+        <svg viewBox="0 0 260 110" class="h-12 sm:h-14 w-auto drop-shadow-[0_2px_10px_rgba(168,85,247,0.35)]">
+          <defs>
+            <radialGradient id="orbGrad" cx="50%" cy="45%" r="50%">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.95" />
+              <stop offset="55%" stop-color="#a855f7" stop-opacity="0.7" />
+              <stop offset="100%" stop-color="#fdf2f8" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="metalText" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="48%" stop-color="#f1f5f9" />
+              <stop offset="52%" stop-color="#cbd5e1" />
+              <stop offset="100%" stop-color="#ffffff" />
+            </linearGradient>
+          </defs>
+          <circle cx="130" cy="48" r="44" fill="url(#orbGrad)" />
+          <circle cx="130" cy="48" r="35" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-opacity="0.85" />
+          <circle cx="130" cy="48" r="28" fill="none" stroke="#c084fc" stroke-width="2" stroke-opacity="0.9" />
+          <circle cx="130" cy="13" r="5" fill="#ffffff" />
+          <ellipse cx="130" cy="13" rx="18" ry="2" fill="#38bdf8" opacity="0.9" />
+          <text x="130" y="68" text-anchor="middle" font-family="'Orbitron', sans-serif" font-weight="900" font-size="44" letter-spacing="2" fill="url(#metalText)" stroke="#3b0764" stroke-width="4" paint-order="stroke">TOUCH</text>
+          <text x="130" y="92" text-anchor="middle" font-family="'Orbitron', sans-serif" font-weight="800" font-size="16" letter-spacing="4" fill="#f0f9ff" stroke="#581c87" stroke-width="3" paint-order="stroke">ONLINE</text>
+        </svg>
+      `;
+    }
+
+    function renderClimaxLogo() {
+      return `
+        <svg viewBox="0 0 220 200" class="h-14 sm:h-16 w-auto drop-shadow-[0_2px_10px_rgba(244,114,182,0.35)]">
+          <defs>
+            <radialGradient id="moonGlow" cx="55%" cy="40%" r="50%">
+              <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95" />
+              <stop offset="55%" stop-color="#f9a8d4" stop-opacity="0.55" />
+              <stop offset="100%" stop-color="#fdf2f8" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="mtnGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#6d28d9" />
+              <stop offset="100%" stop-color="#3b0764" />
+            </linearGradient>
+          </defs>
+          <circle cx="122" cy="86" r="64" fill="url(#moonGlow)" />
+          <circle cx="122" cy="86" r="56" fill="none" stroke="#fde047" stroke-width="1.8" stroke-opacity="0.8" />
+          <path d="M22,135 L74,64 L105,102 L138,76 L192,135 L152,138 L112,110 L72,138 Z" fill="url(#mtnGrad)" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" />
+          <path d="M74,64 L66,95 L82,112" fill="none" stroke="#f5d0fe" stroke-width="2" stroke-linecap="round" />
+          <path d="M138,76 L132,102 L148,116" fill="none" stroke="#f5d0fe" stroke-width="2" stroke-linecap="round" />
+          <text x="110" y="168" text-anchor="middle" font-family="'Brush Script MT', cursive, serif" font-style="italic" font-weight="bold" font-size="46" fill="#4c1d95" stroke="#ffffff" stroke-width="3" paint-order="stroke">climax</text>
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // GLOBAL EVENT HANDLERS (EXPOSED TO WINDOW)
+    // =========================================================================
+    window.setTab = (tab) => {
+      state.activeTab = tab;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderApp();
+    };
+
+    window.toggleBirthdayBubble = () => {
+      if (window._bubbleWasDragged) return;
+      state.birthdayBubbleCollapsed = !state.birthdayBubbleCollapsed;
+      renderApp();
+    };
+
+    window.openAdminModal = () => {
+      state.showAdminModal = true;
+      state.adminError = '';
+      renderApp();
+    };
+
+    window.closeAdminModal = () => {
+      state.showAdminModal = false;
+      state.adminError = '';
+      renderApp();
+    };
+
+    window.submitAdminLogin = (e) => {
+      e.preventDefault();
+      const uid = document.getElementById('adminUserInput').value.trim();
+      const pwd = document.getElementById('adminPassInput').value;
+      if (uid === 'dppd0107' && pwd === '010722*') {
+        state.isAdmin = true;
+        state.showAdminModal = false;
+        state.adminError = '';
+        showToast('เข้าสู่ระบบผู้ดูแลระบบ (Admin) สำเร็จ');
+      } else {
+        state.adminError = 'User ID หรือรหัสผ่านไม่ถูกต้อง';
+        renderApp();
+      }
+    };
+
+    window.logoutAdmin = () => {
+      state.isAdmin = false;
+      showToast('ออกจากโหมดผู้ดูแลระบบแล้ว');
+    };
+
+    window.manualSaveAll = async () => {
+      await persistState();
+      showToast('บันทึกข้อมูลทั้งหมดลงระบบเรียบร้อยแล้ว!');
+    };
+
+    window.setSearchQuery = (val) => {
+      state.searchQuery = val;
+      renderApp();
+      const inp = document.getElementById('memberSearchInput');
+      if (inp) {
+        inp.focus();
+        inp.setSelectionRange(val.length, val.length);
+      }
+    };
+
+    window.updateMonthLabel = (key, val) => {
+      state.monthLabels[key] = val;
+      persistState();
+    };
+
+    window.updateRewardSlotHeader = (slotKey, val) => {
+      state.rewardSlotMonths[slotKey] = val;
+      persistState();
+    };
+
+    window.updateMemberInline = (id, field, rawVal) => {
+      const m = state.members.find((item) => item.id === id);
+      if (!m) return;
+      if (field === 'birthday' || field === 'status') {
+        m[field] = rawVal;
+      } else {
+        m[field] = Math.max(0, parseInt(rawVal, 10) || 0);
+      }
+      persistState();
+      if (field === 'prevMonthTotal' || field === 'currentMonthTotal') {
+        const earnedEl = document.getElementById(`earned_${id}`);
+        const totalEl = document.getElementById(`total_${id}`);
+        const earned = Math.max(0, (Number(m.currentMonthTotal) || 0) - (Number(m.prevMonthTotal) || 0));
+        if (earnedEl) earnedEl.textContent = `+${earned.toLocaleString()}`;
+        if (totalEl) totalEl.textContent = (Number(m.currentMonthTotal) || 0).toLocaleString();
+      }
+    };
+
+    window.updateAnnualCell = (id, monthKey, rawVal) => {
+      const m = state.members.find((item) => item.id === id);
+      if (!m) return;
+      if (!m.monthlyHistory) m.monthlyHistory = {};
+      m.monthlyHistory[monthKey] = Math.max(0, parseInt(rawVal, 10) || 0);
+      persistState();
+      const sumEl = document.getElementById(`annualSum_${id}`);
+      if (sumEl) {
+        const sum = MONTHS_FISCAL.reduce((acc, mo) => acc + (Number(m.monthlyHistory[mo.key]) || 0), 0);
+        sumEl.textContent = sum.toLocaleString();
+      }
+    };
+
+    window.updateRewardSlot = (id, slotIdx, field, rawVal) => {
+      const m = state.members.find((item) => item.id === id);
+      if (!m || !m.rewardSlots) return;
+      const slot = m.rewardSlots.find((s) => s.slotIndex === slotIdx);
+      if (!slot) return;
+
+      if (field === 'eggs') {
+        const eggVal = Math.max(0, parseInt(rawVal, 10) || 0);
+        slot.eggs = eggVal;
+        slot.cookies = eggVal * 100;
+        const cookieInput = document.getElementById(`cookie_${id}_${slotIdx}`);
+        if (cookieInput) cookieInput.value = slot.cookies || '';
+      } else if (field === 'cookies') {
+        const cookieVal = Math.max(0, parseInt(rawVal, 10) || 0);
+        slot.cookies = cookieVal;
+        slot.eggs = Math.round(cookieVal / 100);
+        const eggInput = document.getElementById(`egg_${id}_${slotIdx}`);
+        if (eggInput) eggInput.value = slot.eggs || '';
+      } else {
+        slot[field] = rawVal;
+      }
+
+      persistState();
+      if (field !== 'eggs' && field !== 'cookies') {
+        renderApp();
+      }
+    };
+
+    window.clearRewardSlot = (id, slotIdx) => {
+      const m = state.members.find((item) => item.id === id);
+      if (!m || !m.rewardSlots) return;
+      const slot = m.rewardSlots.find((s) => s.slotIndex === slotIdx);
+      if (!slot) return;
+      slot.monthLabel = '';
+      slot.eggs = 0;
+      slot.cookies = 0;
+      slot.claimed = false;
+      slot.rewardType = 'egg';
+      slot.updatedAt = '';
+      persistState();
+      showToast('เคลียร์ข้อมูลช่องรางวัลเรียบร้อยแล้ว');
+    };
+
+    window.openMemberModal = (id = null) => {
+      if (id) {
+        const found = state.members.find((m) => m.id === id);
+        if (!found) return;
+        state.memberModal = { mode: 'edit', member: { ...found } };
+      } else {
+        state.memberModal = {
+          mode: 'add',
+          member: {
+            nickname: '',
+            ign: '',
+            birthday: '',
+            status: 'ปกติ',
+            prevMonthTotal: 0,
+            currentMonthTotal: 0,
+            prevRank: ''
+          }
+        };
+      }
+      renderApp();
+    };
+
+    window.closeMemberModal = () => {
+      state.memberModal = null;
+      renderApp();
+    };
+
+    window.submitMemberModal = (e) => {
+      e.preventDefault();
+      const nickname = document.getElementById('fmNickname').value.trim();
+      const ign = document.getElementById('fmIgn').value.trim();
+      const birthday = document.getElementById('fmBirthday').value.trim();
+      const status = document.getElementById('fmStatus').value;
+      const prevRankRaw = document.getElementById('fmPrevRank').value;
+      const prevMonthTotal = Math.max(0, parseInt(document.getElementById('fmPrevTotal').value, 10) || 0);
+      const currentMonthTotal = Math.max(0, parseInt(document.getElementById('fmCurrTotal').value, 10) || 0);
+
+      if (!nickname || !ign) {
+        showToast('กรุณากรอกชื่อเล่นและชื่อตัวละครให้ครบถ้วน', 'error');
+        return;
+      }
+
+      if (state.memberModal.mode === 'add') {
+        state.members.push({
+          id: 'm_' + Date.now(),
+          nickname,
+          ign,
+          birthday,
+          status,
+          prevPrevTotal: 0,
+          prevMonthTotal,
+          currentMonthTotal,
+          prevRank: prevRankRaw ? parseInt(prevRankRaw, 10) : null,
+          monthlyHistory: { oct: 0, nov: 0, dec: prevMonthTotal, jan: currentMonthTotal, feb: 0, mar: 0, apr: 0, may: 0, jun: 0, jul: 0, aug: 0, sep: 0 },
+          rewardSlots: [
+            { slotIndex: 1, monthLabel: '', eggs: 0, cookies: 0, claimed: false, rewardType: 'egg', updatedAt: '' },
+            { slotIndex: 2, monthLabel: '', eggs: 0, cookies: 0, claimed: false, rewardType: 'egg', updatedAt: '' },
+            { slotIndex: 3, monthLabel: '', eggs: 0, cookies: 0, claimed: false, rewardType: 'egg', updatedAt: '' }
+          ]
+        });
+        showToast(`เพิ่มสมาชิก ${nickname} (${ign}) เรียบร้อยแล้ว`);
+      } else {
+        const target = state.members.find((m) => m.id === state.memberModal.member.id);
+        if (target) {
+          target.nickname = nickname;
+          target.ign = ign;
+          target.birthday = birthday;
+          target.status = status;
+          target.prevRank = prevRankRaw ? parseInt(prevRankRaw, 10) : null;
+          target.prevMonthTotal = prevMonthTotal;
+          target.currentMonthTotal = currentMonthTotal;
+        }
+        showToast('บันทึกการแก้ไขข้อมูลสมาชิกแล้ว');
+      }
+
+      state.memberModal = null;
+      persistState();
+      renderApp();
+    };
+
+    window.openRuleModal = (section) => {
+      state.ruleModal = {
+        section,
+        text: (state.rules[section] || []).join('\n')
+      };
+      renderApp();
+    };
+
+    window.closeRuleModal = () => {
+      state.ruleModal = null;
+      renderApp();
+    };
+
+    window.submitRuleModal = (e) => {
+      e.preventDefault();
+      const text = document.getElementById('ruleDraftTextarea').value;
+      const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
+      state.rules[state.ruleModal.section] = lines;
+      state.ruleModal = null;
+      persistState();
+      showToast('อัปเดตกฎและกติกาเรียบร้อยแล้ว');
+    };
+
+    window.openConfirm = (actionType, payload = null) => {
+      if (actionType === 'deleteMember') {
+        const m = state.members.find((item) => item.id === payload);
+        if (!m) return;
+        state.confirmModal = {
+          title: 'ลบรายชื่อสมาชิกออกจากกิลด์',
+          message: `คุณต้องการลบ "${m.nickname} (${m.ign})" ออกจากระบบใช่หรือไม่?`,
+          actionType,
+          payload
+        };
+      } else if (actionType === 'rolloverMonth') {
+        state.confirmModal = {
+          title: 'ยืนยันการขึ้นรอบเดือนใหม่ (วันที่ 1 ของเดือน)',
+          message: 'ระบบจะย้าย "แต้มสะสมเดือนล่าสุด" ไปเป็น "แต้มสะสมเดือนก่อนหน้า" และบันทึกอันดับปัจจุบันเป็นอันดับก่อนหน้า คุณต้องการดำเนินการต่อหรือไม่?',
+          actionType,
+          payload
+        };
+      } else if (actionType === 'syncExcel92') {
+        state.confirmModal = {
+          title: 'โหลดรายชื่อ 92 คนจากไฟล์ Excel ล่าสุด',
+          message: 'ระบบจะอัปเดตรายชื่อสมาชิกทั้งหมด 92 คนและคะแนนเดือน ธ.ค. - ม.ค. เข้าสู่ระบบทันที ยืนยันหรือไม่?',
+          actionType,
+          payload
+        };
+      } else if (actionType === 'resetAnnual') {
+        state.confirmModal = {
+          title: 'รีเซ็ตแต้มสะสมรายปี (รอบ ต.ค. - ก.ย.)',
+          message: 'คุณแน่ใจหรือไม่ที่จะรีเซ็ตตารางคะแนนรายปีทั้ง 12 เดือนของสมาชิกทุกคนเป็น 0 เพื่อเริ่มรอบปีใหม่?',
+          actionType,
+          payload
+        };
+      }
+      renderApp();
+    };
+
+    window.closeConfirm = () => {
+      state.confirmModal = null;
+      renderApp();
+    };
+
+    window.executeConfirm = () => {
+      const c = state.confirmModal;
+      if (!c) return;
+      if (c.actionType === 'deleteMember') {
+        state.members = state.members.filter((m) => m.id !== c.payload);
+        persistState();
+        showToast('ลบรายชื่อสมาชิกเรียบร้อยแล้ว');
+      } else if (c.actionType === 'rolloverMonth') {
+        const { monthlyLeaderboard } = getComputedData();
+        const rankMap = {};
+        monthlyLeaderboard.forEach((item) => { rankMap[item.id] = item.rank; });
+        const now = new Date();
+        const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+        state.members = state.members.map((m) => {
+          const slots = m.rewardSlots || [];
+          const allOccupied = slots.length === 3 && slots.every((s) => (Number(s.eggs) || 0) > 0);
+          const nextSlots = allOccupied
+            ? [
+                { ...slots[1], slotIndex: 1 },
+                { ...slots[2], slotIndex: 2 },
+                { slotIndex: 3, monthLabel: '', eggs: 0, cookies: 0, claimed: false, rewardType: 'egg', updatedAt: monthKey }
+              ]
+            : slots;
+          return {
+            ...m,
+            prevPrevTotal: m.prevMonthTotal,
+            prevMonthTotal: m.currentMonthTotal,
+            prevRank: rankMap[m.id] || null,
+            rewardSlots: nextSlots
+          };
+        });
+        state.lastAutoResetMonth = monthKey;
+        persistState();
+        showToast('ขึ้นรอบเดือนใหม่และอัปเดตอันดับก่อนหน้าเรียบร้อยแล้ว!');
+      } else if (c.actionType === 'syncExcel92') {
+        state.members = JSON.parse(JSON.stringify(RAW_MEMBERS));
+        state.monthLabels = { prevPrev: 'พ.ย. 69', prev: 'ธ.ค.', current: 'ม.ค.' };
+        state.rewardSlotMonths = { slot1: 'ธ.ค.', slot2: 'ม.ค.', slot3: 'ก.พ.' };
+        persistState();
+        showToast('ซิงค์รายชื่อทั้งหมด 92 คนเรียบร้อยแล้ว!');
+      } else if (c.actionType === 'resetAnnual') {
+        const emptyHist = { oct: 0, nov: 0, dec: 0, jan: 0, feb: 0, mar: 0, apr: 0, may: 0, jun: 0, jul: 0, aug: 0, sep: 0 };
+        state.members = state.members.map((m) => ({ ...m, monthlyHistory: { ...emptyHist } }));
+        persistState();
+        showToast('รีเซ็ตคะแนนสะสมรายปี (12 เดือน) เรียบร้อยแล้ว');
+      }
+      state.confirmModal = null;
+      renderApp();
+    };
+
+    // =========================================================================
+    // RENDER FUNCTIONS
+    // =========================================================================
+    function renderFloatingBirthdayBubble(currentMonthObj, birthdayMembers) {
+      if (state.activeTab !== 'home') return '';
+      const posStyle = state.bubblePos
+        ? `left: ${state.bubblePos.left}px; top: ${state.bubblePos.top}px;`
+        : `right: 20px; top: 88px;`;
+
+      if (state.birthdayBubbleCollapsed) {
+        return `
+          <div id="birthdayFloatingWrapper" style="${posStyle}" class="birthday-bubble-wrapper">
+            <button
+              onmousedown="startBubbleDrag(event, true)"
+              ontouchstart="startBubbleDrag(event, true)"
+              onclick="toggleBirthdayBubble()"
+              title="คลิกเพื่อเปิด หรือลากเพื่อย้ายตำแหน่ง"
+              class="birthday-drag-handle flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-sky-200 via-pink-200 to-purple-200 hover:brightness-95 text-purple-950 font-bold text-xs sm:text-sm shadow-lg border-2 border-white transition"
+            >
+              <span>🎂 วันเกิดเดือน${escapeHtml(currentMonthObj.full)} (${birthdayMembers.length})</span>
+            </button>
+          </div>
+        `;
+      }
+
+      return `
+        <div id="birthdayFloatingWrapper" style="${posStyle}" class="birthday-bubble-wrapper w-72 sm:w-80 rounded-3xl pink-glass border-2 border-purple-200/80 shadow-2xl overflow-hidden">
+          <div
+            onmousedown="startBubbleDrag(event, false)"
+            ontouchstart="startBubbleDrag(event, false)"
+            title="ลากเพื่อย้ายตำแหน่งได้ทุกทิศทาง"
+            class="birthday-drag-handle px-4 py-2.5 bg-gradient-to-r from-sky-100/95 via-pink-100/95 to-purple-100/95 flex items-center justify-between border-b border-purple-200/80"
+          >
+            <div class="flex items-center gap-1.5 text-purple-950 font-extrabold text-xs sm:text-sm">
+              <span>🎂</span>
+              <span>วันเกิดเดือน${escapeHtml(currentMonthObj.full)}</span>
+              <span class="px-1.5 py-0.5 rounded-full bg-white/90 text-purple-700 text-[11px]">${birthdayMembers.length} คน</span>
+            </div>
+            <button
+              onmousedown="event.stopPropagation()"
+              ontouchstart="event.stopPropagation()"
+              onclick="toggleBirthdayBubble()"
+              title="ย่อหน้าต่าง"
+              class="w-6 h-6 rounded-full bg-white/90 hover:bg-white text-purple-900 font-black flex items-center justify-center text-xs shadow-sm"
+            >
+              −
+            </button>
+          </div>
+          <div class="p-3 max-h-52 overflow-y-auto space-y-1.5 bg-white/65">
+            ${
+              birthdayMembers.length === 0
+                ? `<div class="text-center py-4 text-xs text-purple-800/80">
+                    ยังไม่มีรายชื่อสมาชิกที่เกิดในเดือน${escapeHtml(currentMonthObj.full)}<br/>
+                    <span class="text-[11px] text-slate-500">(แอดมินสามารถเพิ่มวันเกิดได้ที่หน้ารายละเอียดสมาชิก)</span>
+                  </div>`
+                : birthdayMembers
+                    .map(
+                      (bm) => `
+                    <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-gradient-to-r from-sky-50 via-pink-50 to-purple-50 border border-purple-200/70 text-xs">
+                      <div>
+                        <span class="font-bold text-purple-950">${escapeHtml(bm.ign)}</span>
+                        <span class="text-pink-700 ml-1">(${escapeHtml(bm.nickname)})</span>
+                      </div>
+                      <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 font-bold border border-sky-200">
+                        🎉 ${escapeHtml(bm.bdayDisplay)}
+                      </span>
+                    </div>
+                  `
+                    )
+                    .join('')
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHomeTab(data) {
+      const { monthlyLeaderboard, annualAchievers, totalGuildPoints } = data;
+      return `
+        <!-- RULES BANNER -->
+        <section class="relative overflow-hidden rounded-3xl pink-glass p-5 sm:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-200 via-pink-200 to-purple-200 text-purple-950 flex items-center justify-center text-xl shadow-sm border border-white">
+                ✨
+              </div>
+              <div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-purple-950">
+                  กฎและกติกาการแข่งขัน (สรุปผลแต้ม)
+                </h2>
+                <p class="text-xs sm:text-sm text-purple-700 font-medium">
+                  รอบการนับแต้มปัจจุบัน: <span class="font-extrabold text-pink-700 underline decoration-sky-400">${escapeHtml(state.monthLabels.current)}</span> (เทียบกับ ${escapeHtml(state.monthLabels.prev)})
+                </p>
+              </div>
+            </div>
+            ${
+              state.isAdmin
+                ? `<button onclick="openRuleModal('summary')" class="px-3.5 py-2 rounded-xl bg-purple-200/80 hover:bg-purple-300 text-purple-950 text-xs font-bold shadow-sm transition">
+                    ✏️ แก้ไขกติกา
+                  </button>`
+                : ''
+            }
+          </div>
+
+          <div class="bg-white/80 rounded-2xl p-4 sm:p-5 border border-purple-200/70 space-y-2 shadow-inner">
+            ${state.rules.summary
+              .map((line) => `<p class="text-sm sm:text-base text-slate-700 leading-relaxed">${escapeHtml(line)}</p>`)
+              .join('')}
+          </div>
+
+          <div class="mt-5 flex flex-wrap items-center gap-3">
+            <button
+              onclick="setTab('rewards')"
+              class="px-5 py-3 rounded-2xl bg-pink-200 hover:bg-pink-300 text-pink-950 font-extrabold text-sm sm:text-base shadow-sm border border-pink-300 flex items-center gap-2 transition"
+            >
+              🎁 ดูรางวัลที่ได้รับและรางวัลคงเหลือ ➔
+            </button>
+            <button
+              onclick="setTab('members')"
+              class="px-5 py-3 rounded-2xl bg-sky-200 hover:bg-sky-300 border border-sky-300 text-sky-950 font-bold text-sm sm:text-base flex items-center gap-2 shadow-sm transition"
+            >
+              👥 ดูรายละเอียดแต้มทุกคน
+            </button>
+          </div>
+        </section>
+
+        <!-- MONTHLY REWARD TABLE (10 RANKS, 5 COLUMNS) -->
+        <section class="rounded-3xl pink-glass overflow-hidden">
+          <div class="p-5 sm:p-6 border-b border-purple-200/80 bg-gradient-to-r from-sky-100/80 via-pink-100/80 to-purple-100/80 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-white/90 text-purple-900 flex items-center justify-center text-xl shadow-sm border border-purple-200">
+                🏆
+              </div>
+              <div>
+                <h2 class="text-lg sm:text-xl font-extrabold text-purple-950">
+                  สรุปผลรางวัลแต้มรายเดือน (${escapeHtml(state.monthLabels.current)}) — 10 อันดับแรก
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-600">
+                  เรียงลำดับรางวัลไข่: 60, 50, 50, 30, 30, 30, 30, 30, 20, 20 ฟอง (ยกเว้น ดัช, Freeze และ หัวกิลเควส)
+                </p>
+              </div>
+            </div>
+            ${
+              state.isAdmin
+                ? `<button onclick="openRuleModal('rewards')" class="px-3.5 py-2 rounded-xl bg-purple-200/80 hover:bg-purple-300 text-purple-950 text-xs font-bold shadow-sm transition">
+                    ✏️ แก้ไขกติการางวัล
+                  </button>`
+                : ''
+            }
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-purple-100/80 text-purple-950 text-xs sm:text-sm uppercase tracking-wider border-b border-purple-200">
+                  <th class="py-4 px-4 text-center font-extrabold text-pink-800">จำนวนรางวัลไข่ (ฟอง)</th>
+                  <th class="py-4 px-4 text-center font-extrabold">ลำดับที่</th>
+                  <th class="py-4 px-4 font-extrabold">ชื่อตัวละคร</th>
+                  <th class="py-4 px-4 text-right font-extrabold text-sky-900">แต้มที่ทำได้</th>
+                  <th class="py-4 px-4 text-center font-extrabold text-purple-900">อันดับก่อนหน้า</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-purple-200/50 text-sm sm:text-base bg-white/65">
+                ${monthlyLeaderboard
+                  .map((row) => {
+                    const rankDiff = row.prevRank ? row.prevRank - row.rank : null;
+                    const rowBg =
+                      row.rank === 1
+                        ? 'bg-pink-100/65'
+                        : row.rank === 2
+                        ? 'bg-sky-100/55'
+                        : row.rank === 3
+                        ? 'bg-purple-100/55'
+                        : 'hover:bg-sky-50/70';
+                    const badgeStyle =
+                      row.rank === 1
+                        ? 'bg-gradient-to-br from-pink-300 to-purple-300 text-purple-950 shadow-sm border border-white'
+                        : row.rank === 2
+                        ? 'bg-gradient-to-br from-sky-200 to-blue-300 text-sky-950 border border-white'
+                        : row.rank === 3
+                        ? 'bg-gradient-to-br from-purple-200 to-pink-200 text-purple-950 border border-white'
+                        : 'bg-sky-100/80 text-purple-900 border border-sky-200';
+
+                    return `
+                      <tr class="transition ${rowBg}">
+                        <td class="py-3.5 px-4 text-center">
+                          <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-pink-100/90 border border-pink-300 text-pink-900 font-extrabold">
+                            🥚 ${row.eggReward.toLocaleString()} ฟอง
+                          </span>
+                        </td>
+                        <td class="py-3.5 px-4 text-center">
+                          <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl font-black text-base ${badgeStyle}">
+                            ${row.rank}
+                          </span>
+                        </td>
+                        <td class="py-3.5 px-4">
+                          <div class="font-extrabold text-purple-950 text-base flex items-center gap-1.5">
+                            ${row.rank === 1 ? '<span>👑</span>' : ''}
+                            <span>${escapeHtml(row.ign)}</span>
+                          </div>
+                          <div class="text-xs text-slate-500">ชื่อเล่น: ${escapeHtml(row.nickname)}</div>
+                        </td>
+                        <td class="py-3.5 px-4 text-right font-mono font-extrabold text-sky-800 text-base sm:text-lg">
+                          +${row.earnedThisMonth.toLocaleString()}
+                        </td>
+                        <td class="py-3.5 px-4 text-center">
+                          ${
+                            row.prevRank
+                              ? `<span class="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-purple-100/80 border border-purple-200 text-purple-900 font-bold text-xs sm:text-sm">
+                                  อันดับ ${row.prevRank}
+                                  ${rankDiff > 0 ? '<span class="text-sky-600">▲</span>' : rankDiff < 0 ? '<span class="text-pink-600">▼</span>' : '<span>−</span>'}
+                                </span>`
+                              : `<span class="text-xs text-slate-400 px-2.5 py-1 rounded-lg bg-slate-100/80">ใหม่ / -</span>`
+                          }
+                        </td>
+                      </tr>
+                    `;
+                  })
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ANNUAL ACHIEVERS (45,000+ PTS) & TOTAL GUILD POINTS -->
+        <section class="rounded-3xl pink-glass overflow-hidden">
+          <div class="p-5 sm:p-6 border-b border-purple-200/80 bg-gradient-to-r from-purple-100/80 via-sky-100/70 to-pink-100/80 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-sky-200/90 text-sky-900 flex items-center justify-center text-xl shadow-sm border border-white">
+                🎖️
+              </div>
+              <div>
+                <h2 class="text-lg sm:text-xl font-extrabold text-purple-950">
+                  ทำเนียบรางวัลสะสมรายปี (รอบ ตุลาคม - กันยายน)
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-600">
+                  สมาชิกที่สะสมแต้มครบ <span class="font-extrabold text-pink-700">45,000 แต้ม</span> ขึ้นไป ชื่อตัวละครจะขึ้นในอันดับนี้ (รีเซ็ตทุกเดือนตุลาคม)
+                </p>
+              </div>
+            </div>
+            <span class="px-3.5 py-1.5 rounded-full bg-purple-200/80 text-purple-950 text-xs font-extrabold">
+              ผ่านเกณฑ์แล้ว ${annualAchievers.length} คน
+            </span>
+          </div>
+
+          <div class="p-5 sm:p-6 bg-white/55">
+            ${
+              annualAchievers.length === 0
+                ? `<div class="text-center py-8 text-slate-500 bg-white/75 rounded-2xl border border-purple-200">
+                    ยังไม่มีสมาชิกที่สะสมแต้มครบ 45,000 แต้มในรอบปีนี้
+                  </div>`
+                : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    ${annualAchievers
+                      .map(
+                        (ach, idx) => `
+                        <div class="flex items-center justify-between p-4 rounded-2xl bg-gradient-to-br from-white via-sky-50/80 to-pink-50/80 border border-purple-200 shadow-sm">
+                          <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-200 via-pink-200 to-purple-300 text-purple-950 font-black flex items-center justify-center shadow-sm border border-white">
+                              #${idx + 1}
+                            </div>
+                            <div>
+                              <div class="font-extrabold text-purple-950 text-base">⭐ ${escapeHtml(ach.ign)}</div>
+                              <div class="text-xs text-slate-500">ชื่อเล่น: ${escapeHtml(ach.nickname)}</div>
+                            </div>
+                          </div>
+                          <div class="text-right">
+                            <div class="text-[11px] text-pink-700 font-semibold">แต้มสะสมรวม</div>
+                            <div class="font-mono font-extrabold text-purple-900 text-base">
+                              ${Number(ach.currentMonthTotal).toLocaleString()}
+                            </div>
+                          </div>
+                        </div>
+                      `
+                      )
+                      .join('')}
+                  </div>`
+            }
+
+            <!-- TOTAL GUILD POINTS THIS MONTH -->
+            <div class="mt-6 p-5 rounded-2xl bg-gradient-to-r from-sky-100/90 via-purple-100/85 to-pink-100/90 border border-sky-300/80 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-white/90 text-purple-900 flex items-center justify-center text-2xl shadow-sm border border-sky-200">
+                  🔥
+                </div>
+                <div>
+                  <h3 class="text-base sm:text-lg font-extrabold text-purple-950">
+                    แต้มกิลด์ทั้งหมดเดือนนี้ (${escapeHtml(state.monthLabels.current)})
+                  </h3>
+                  <p class="text-xs text-purple-800">
+                    *รวมคะแนนของสมาชิกทุกคนในกิลด์ (รวม ดัช, สถานะ Freeze และ หัวกิลเควส เพื่อดูยอดรวมกิลด์)
+                  </p>
+                </div>
+              </div>
+              <div class="text-2xl sm:text-3xl font-mono font-black text-purple-950 bg-white/90 px-5 py-2.5 rounded-xl border border-purple-200 shadow-sm">
+                ${totalGuildPoints.toLocaleString()} <span class="text-sm font-sans font-bold text-pink-700">แต้ม</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- BOTTOM QUICK NAVIGATION CARDS -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <button
+            onclick="setTab('members')"
+            class="p-5 rounded-3xl bg-sky-100/90 hover:bg-sky-200/80 text-sky-950 border border-sky-300 shadow-sm flex items-center justify-between text-left transition"
+          >
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-white/90 flex items-center justify-center text-2xl shadow-sm">👥</div>
+              <div>
+                <div class="text-lg font-extrabold">ดูรายละเอียดโดยรวมของแต่ละคน</div>
+                <div class="text-xs sm:text-sm text-sky-900/80">เช็คแต้ม 2 เดือนล่าสุด, วันเกิด, แต้มที่ทำได้ และสถานะสมาชิกทั้งหมด</div>
+              </div>
+            </div>
+            <span class="text-xl font-black">➔</span>
+          </button>
+
+          <button
+            onclick="setTab('rewards')"
+            class="p-5 rounded-3xl bg-pink-100/90 hover:bg-pink-200/80 text-pink-950 border border-pink-300 shadow-sm flex items-center justify-between text-left transition"
+          >
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-white/90 flex items-center justify-center text-2xl shadow-sm">🎁</div>
+              <div>
+                <div class="text-lg font-extrabold">ดูรางวัลที่ได้รับและรางวัลคงเหลือ</div>
+                <div class="text-xs sm:text-sm text-pink-900/80">ตรวจสอบรางวัลไข่ / ของช็อป DIY (คุ้กกี้) และยอดสะสม 3 เดือน</div>
+              </div>
+            </div>
+            <span class="text-xl font-black">➔</span>
+          </button>
+        </section>
+      `;
+    }
+
+    function renderMembersTab(data) {
+      const { enriched, totalGuildPoints } = data;
+      const q = state.searchQuery.toLowerCase().trim();
+      const filtered = q
+        ? enriched.filter(
+            (m) =>
+              m.nickname.toLowerCase().includes(q) ||
+              m.ign.toLowerCase().includes(q) ||
+              (m.birthday || '').toLowerCase().includes(q) ||
+              m.status.toLowerCase().includes(q)
+          )
+        : enriched;
+
+      return `
+        <section class="rounded-3xl pink-glass p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-pink-200 pb-5">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-purple-950">
+                👥 รายละเอียดคะแนนโดยรวมของสมาชิกทุกคน (${filtered.length} คน)
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                เปรียบเทียบแต้มสะสม 2 เดือนล่าสุด เพื่อคำนวณ "แต้มที่ทำได้" ในรอบเดือนปัจจุบันอัตโนมัติ
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <input
+                id="memberSearchInput"
+                type="text"
+                placeholder="🔍 ค้นหาชื่อเล่น / ตัวละคร / วันเกิด..."
+                value="${escapeHtml(state.searchQuery)}"
+                oninput="setSearchQuery(this.value)"
+                class="w-full sm:w-64 px-4 py-2 rounded-xl bg-white/90 border border-pink-300 text-sm text-purple-950 focus:outline-none focus:border-purple-500 shadow-sm"
+              />
+              ${
+                state.isAdmin
+                  ? `
+                    <button onclick="openMemberModal(null)" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold shadow-sm transition">
+                      + เพิ่มสมาชิก
+                    </button>
+                    <button onclick="openConfirm('rolloverMonth')" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-bold shadow-sm transition">
+                      🔄 ขึ้นรอบเดือนใหม่
+                    </button>
+                  `
+                  : ''
+              }
+            </div>
+          </div>
+
+          ${
+            state.isAdmin
+              ? `<div class="p-4 rounded-2xl bg-purple-100/70 border border-purple-200 flex flex-wrap items-center justify-between gap-4">
+                  <div class="text-xs sm:text-sm text-purple-950 font-bold">
+                    ตั้งค่าชื่อหัวคอลัมน์ 2 เดือนล่าสุด (กรอกตัวเลขในตาราง ระบบจะคำนวณแต้มที่ทำได้ให้อัตโนมัติ):
+                  </div>
+                  <div class="flex flex-wrap items-center gap-3">
+                    <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                      เดือนก่อนหน้า:
+                      <input type="text" value="${escapeHtml(state.monthLabels.prev)}" onchange="updateMonthLabel('prev', this.value)" class="w-24 px-2.5 py-1 rounded-lg bg-white border border-purple-300 text-purple-950 font-bold" />
+                    </label>
+                    <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                      เดือนล่าสุด:
+                      <input type="text" value="${escapeHtml(state.monthLabels.current)}" onchange="updateMonthLabel('current', this.value)" class="w-24 px-2.5 py-1 rounded-lg bg-white border border-pink-400 text-pink-700 font-bold" />
+                    </label>
+                  </div>
+                </div>`
+              : ''
+          }
+
+          <div class="overflow-x-auto rounded-2xl border border-pink-200/80 bg-white/75">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-pink-100/90 text-purple-950 text-xs uppercase tracking-wider border-b border-pink-200">
+                  <th class="py-3.5 px-3 text-center">ลำดับ</th>
+                  <th class="py-3.5 px-3">ชื่อเล่น</th>
+                  <th class="py-3.5 px-3">ชื่อตัวละคร</th>
+                  <th class="py-3.5 px-3 text-center">วันเกิด</th>
+                  <th class="py-3.5 px-3 text-center">สถานะ</th>
+                  <th class="py-3.5 px-3 text-right bg-purple-100/60">แต้มเดือน (${escapeHtml(state.monthLabels.prev)})</th>
+                  <th class="py-3.5 px-3 text-right bg-pink-200/60">แต้มเดือน (${escapeHtml(state.monthLabels.current)})</th>
+                  <th class="py-3.5 px-3 text-right text-emerald-800">แต้มที่ทำได้</th>
+                  <th class="py-3.5 px-3 text-right text-amber-800">แต้มสะสม</th>
+                  ${state.isAdmin ? '<th class="py-3.5 px-3 text-center">จัดการ</th>' : ''}
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-pink-100 text-sm">
+                ${filtered
+                  .map((m, idx) => {
+                    const statusClass =
+                      m.status === 'ปกติ'
+                        ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                        : m.status === 'เข้าใหม่'
+                        ? 'bg-purple-100 text-purple-800 border-purple-300'
+                        : m.status === 'Freeze'
+                        ? 'bg-sky-100 text-sky-800 border-sky-300'
+                        : 'bg-amber-100 text-amber-800 border-amber-300';
+
+                    return `
+                      <tr class="${idx % 2 === 0 ? 'bg-white/70' : 'bg-pink-50/40'} hover:bg-pink-100/50 transition">
+                        <td class="py-3 px-3 text-center font-bold text-slate-500">${idx + 1}</td>
+                        <td class="py-3 px-3 font-bold text-purple-950">${escapeHtml(m.nickname)}</td>
+                        <td class="py-3 px-3 font-extrabold text-pink-800">${escapeHtml(m.ign)}</td>
+                        <td class="py-3 px-3 text-center">
+                          ${
+                            state.isAdmin
+                              ? `<input type="text" placeholder="เช่น 15 ธ.ค." value="${escapeHtml(m.birthday || '')}" onchange="updateMemberInline('${m.id}', 'birthday', this.value)" class="w-24 text-center px-2 py-1 rounded-lg bg-white border border-pink-300 text-xs text-purple-900" />`
+                              : m.birthday
+                              ? `<span class="px-2 py-0.5 rounded-full bg-pink-100 text-pink-800 text-xs font-semibold">🎂 ${escapeHtml(m.birthday)}</span>`
+                              : `<span class="text-xs text-slate-400">-</span>`
+                          }
+                        </td>
+                        <td class="py-3 px-3 text-center">
+                          <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold border ${statusClass}">
+                            ${escapeHtml(m.status)}
+                          </span>
+                        </td>
+                        <td class="py-3 px-3 text-right font-mono bg-purple-50/50">
+                          ${
+                            state.isAdmin
+                              ? `<input type="number" value="${m.prevMonthTotal}" oninput="updateMemberInline('${m.id}', 'prevMonthTotal', this.value)" class="w-24 text-right px-2 py-1 rounded-lg bg-white border border-purple-300 text-slate-800" />`
+                              : `<span>${Number(m.prevMonthTotal).toLocaleString()}</span>`
+                          }
+                        </td>
+                        <td class="py-3 px-3 text-right font-mono bg-pink-50/60">
+                          ${
+                            state.isAdmin
+                              ? `<input type="number" value="${m.currentMonthTotal}" oninput="updateMemberInline('${m.id}', 'currentMonthTotal', this.value)" class="w-24 text-right px-2 py-1 rounded-lg bg-white border border-pink-400 text-purple-950 font-bold" />`
+                              : `<span class="font-bold text-purple-950">${Number(m.currentMonthTotal).toLocaleString()}</span>`
+                          }
+                        </td>
+                        <td id="earned_${m.id}" class="py-3 px-3 text-right font-mono font-extrabold text-emerald-700">
+                          +${m.earnedThisMonth.toLocaleString()}
+                        </td>
+                        <td id="total_${m.id}" class="py-3 px-3 text-right font-mono font-extrabold text-amber-800">
+                          ${Number(m.currentMonthTotal).toLocaleString()}
+                        </td>
+                        ${
+                          state.isAdmin
+                            ? `<td class="py-3 px-3 text-center whitespace-nowrap">
+                                <button onclick="openMemberModal('${m.id}')" title="แก้ไข" class="px-2 py-1 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs font-bold mr-1">✏️</button>
+                                <button onclick="openConfirm('deleteMember', '${m.id}')" title="ลบ" class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold">🗑️</button>
+                              </td>`
+                            : ''
+                        }
+                      </tr>
+                    `;
+                  })
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pt-2 text-xs text-slate-600">
+            <div>* รายชื่อ ดัช (Şrˊsйακє), สถานะ Freeze และ หัวกิลเควส จะไม่ถูกจัดอันดับรับรางวัล แต่แต้มจะถูกรวมในยอดแต้มกิลด์ทั้งหมด</div>
+            <div class="font-extrabold text-emerald-800 text-sm">แต้มกิลด์รวมเดือนนี้: ${totalGuildPoints.toLocaleString()} แต้ม</div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderAnnualTab(data) {
+      const { enriched } = data;
+      return `
+        <section class="space-y-6">
+          <div class="rounded-3xl pink-glass p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-purple-200 text-purple-950 flex items-center justify-center text-xl">📅</div>
+                <div>
+                  <h2 class="text-xl sm:text-2xl font-extrabold text-purple-950">
+                    ตารางแต้มสะสมรายปี 12 เดือน (ตุลาคม - กันยายน)
+                  </h2>
+                  <p class="text-xs sm:text-sm text-slate-600">สลับสีช่องตารางรายเดือนและรายบุคคลเพื่อให้ง่ายต่อการตรวจสอบ</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                ${
+                  state.isAdmin
+                    ? `
+                      <button onclick="openRuleModal('annual')" class="px-3.5 py-2 rounded-xl bg-purple-200 hover:bg-purple-300 text-purple-950 text-xs font-bold">✏️ แก้ไขกติกา</button>
+                      <button onclick="openConfirm('syncExcel92')" class="px-3.5 py-2 rounded-xl bg-amber-300 hover:bg-amber-400 text-amber-950 text-xs font-bold">📥 ซิงค์ 92 รายชื่อ</button>
+                      <button onclick="openConfirm('resetAnnual')" class="px-3.5 py-2 rounded-xl bg-rose-200 hover:bg-rose-300 text-rose-900 text-xs font-bold">🔄 รีเซ็ต 12 เดือน (ต.ค.)</button>
+                    `
+                    : ''
+                }
+              </div>
+            </div>
+            <div class="bg-white/75 rounded-2xl p-4 border border-pink-200 space-y-1.5">
+              ${state.rules.annual.map((r) => `<p class="text-xs sm:text-sm text-slate-700">${escapeHtml(r)}</p>`).join('')}
+            </div>
+          </div>
+
+          <div class="rounded-3xl pink-glass overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="text-xs uppercase border-b border-pink-300">
+                    <th class="py-3.5 px-3 sticky left-0 bg-pink-200/95 text-purple-950 z-10 border-r border-pink-300">สมาชิก / ตัวละคร</th>
+                    ${MONTHS_FISCAL.map(
+                      (mo, colIdx) => `
+                      <th class="py-3.5 px-2.5 text-center min-w-[82px] border-r border-pink-200/60 ${
+                        colIdx % 2 === 0 ? 'bg-pink-100/90 text-pink-950' : 'bg-purple-100/90 text-purple-950'
+                      }">
+                        ${mo.label}
+                      </th>
+                    `
+                    ).join('')}
+                    <th class="py-3.5 px-4 text-right bg-amber-200/90 text-amber-950 font-extrabold">รวม 12 เดือน</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-pink-200/60 text-xs sm:text-sm">
+                  ${enriched
+                    .map((m, rowIdx) => {
+                      const reached45k = !m.excluded && m.annualSum >= 45000;
+                      const isEvenRow = rowIdx % 2 === 0;
+                      return `
+                        <tr class="${isEvenRow ? 'bg-white/80' : 'bg-pink-50/75'} hover:bg-amber-50/80 transition">
+                          <td class="py-2.5 px-3 sticky left-0 z-10 border-r border-pink-200 ${
+                            isEvenRow ? 'bg-white/95' : 'bg-pink-50/95'
+                          }">
+                            <div class="font-extrabold text-purple-950 flex items-center gap-1.5">
+                              <span>${escapeHtml(m.ign)}</span>
+                              ${
+                                reached45k
+                                  ? '<span class="px-1.5 py-0.5 text-[10px] rounded bg-amber-300 text-amber-950 font-black">45K+</span>'
+                                  : ''
+                              }
+                            </div>
+                            <div class="text-[11px] text-slate-500">
+                              ${escapeHtml(m.nickname)} ${m.excluded ? `(${escapeHtml(m.status)})` : ''}
+                            </div>
+                          </td>
+                          ${MONTHS_FISCAL.map((mo, colIdx) => {
+                            const val = (m.monthlyHistory && m.monthlyHistory[mo.key]) || 0;
+                            const cellTint =
+                              colIdx % 2 === 0
+                                ? isEvenRow
+                                  ? 'bg-pink-50/40'
+                                  : 'bg-pink-100/45'
+                                : isEvenRow
+                                ? 'bg-purple-50/40'
+                                : 'bg-purple-100/45';
+                            return `
+                              <td class="py-2 px-2 text-center font-mono border-r border-pink-200/40 ${cellTint}">
+                                ${
+                                  state.isAdmin
+                                    ? `<input type="number" value="${val}" oninput="updateAnnualCell('${m.id}', '${mo.key}', this.value)" class="w-16 text-center px-1 py-1 rounded bg-white border border-pink-300 text-purple-950 text-xs" />`
+                                    : `<span class="${val > 0 ? 'text-purple-950 font-semibold' : 'text-slate-400'}">${
+                                        val > 0 ? val.toLocaleString() : '-'
+                                      }</span>`
+                                }
+                              </td>
+                            `;
+                          }).join('')}
+                          <td id="annualSum_${m.id}" class="py-2.5 px-4 text-right font-mono font-extrabold bg-amber-100/60 text-amber-900">
+                            ${m.annualSum.toLocaleString()}
+                          </td>
+                        </tr>
+                      `;
+                    })
+                    .join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderRewardsTab(data) {
+      const { enriched } = data;
+      const eligibleMembers = enriched.filter((m) => !m.excluded);
+
+      return `
+        <section class="space-y-6">
+          <div class="rounded-3xl pink-glass p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-amber-200 text-amber-900 flex items-center justify-center text-xl">🎁</div>
+                <div>
+                  <h2 class="text-xl sm:text-2xl font-extrabold text-purple-950">
+                    การสะสมรางวัลและรับรางวัล (สูงสุด 3 เดือน)
+                  </h2>
+                  <p class="text-xs sm:text-sm text-slate-600">
+                    เลือกรับเป็น 🥚 ไข่ หรือ 🍪 ของช็อป DIY (1 ฟอง = 100 คุ้กกี้) — เคลียร์อัตโนมัติวันที่ 1 หากชนรอบ 3 เดือน
+                  </p>
+                </div>
+              </div>
+              ${
+                state.isAdmin
+                  ? `<button onclick="openRuleModal('rewards')" class="px-3.5 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-950 text-xs font-bold">✏️ แก้ไขกติการางวัล</button>`
+                  : ''
+              }
+            </div>
+
+            <!-- 10 Prize Tiers -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-4">
+              ${EGG_PRIZES.map(
+                (eggs, idx) => `
+                <div class="p-3 rounded-2xl bg-white/80 border border-pink-200 text-center shadow-sm">
+                  <div class="text-xs text-slate-500 font-bold">อันดับที่ ${idx + 1}</div>
+                  <div class="text-base sm:text-lg font-black text-amber-700 mt-0.5">🥚 ${eggs} ฟอง</div>
+                  <div class="text-[11px] font-bold text-purple-700 mt-0.5">หรือ 🍪 ${(eggs * 100).toLocaleString()} คุ้กกี้</div>
+                </div>
+              `
+              ).join('')}
+            </div>
+
+            <div class="bg-white/75 rounded-2xl p-4 border border-pink-200 space-y-1.5">
+              ${state.rules.rewards.map((r) => `<p class="text-xs sm:text-sm text-slate-700">${escapeHtml(r)}</p>`).join('')}
+            </div>
+          </div>
+
+          <div class="rounded-3xl pink-glass overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-pink-100/95 text-purple-950 text-xs uppercase tracking-wider border-b border-pink-200">
+                    <th class="py-4 px-4">สมาชิก / ตัวละคร</th>
+                    ${[1, 2, 3]
+                      .map((slotNum) => {
+                        const slotKey = `slot${slotNum}`;
+                        const sharedMonth = state.rewardSlotMonths[slotKey] || '';
+                        return `
+                        <th class="py-3.5 px-3 text-center">
+                          <div class="font-extrabold">ช่องสะสมเดือนที่ ${slotNum}</div>
+                          ${
+                            state.isAdmin
+                              ? `<div class="mt-1.5 flex items-center justify-center gap-1.5">
+                                  <span class="text-[11px] font-normal text-pink-800">รอบเดือน:</span>
+                                  <input type="text" placeholder="เช่น ต.ค." value="${escapeHtml(sharedMonth)}" onchange="updateRewardSlotHeader('${slotKey}', this.value)" class="w-24 text-center px-2 py-1 rounded-lg bg-white border border-pink-400 text-xs text-purple-950 font-bold normal-case" />
+                                </div>`
+                              : `<div class="mt-1 inline-block px-2.5 py-0.5 rounded-full bg-white/80 border border-pink-300 text-[11px] text-pink-800 font-bold normal-case">
+                                  รอบ ${escapeHtml(sharedMonth || '-')}
+                                </div>`
+                          }
+                        </th>
+                      `;
+                      })
+                      .join('')}
+                    <th class="py-4 px-4 text-right text-emerald-800">รับไปแล้ว (แยกประเภท)</th>
+                    <th class="py-4 px-4 text-right text-amber-800">รางวัลคงเหลือ (ไข่ / คุ้กกี้)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-pink-100 text-sm bg-white/65">
+                  ${eligibleMembers
+                    .map((m, idx) => {
+                      const slots = m.rewardSlots || [
+                        { slotIndex: 1, monthLabel: '', eggs: 0, cookies: 0, claimed: false, rewardType: 'egg' },
+                        { slotIndex: 2, monthLabel: '', eggs: 0, cookies: 0, claimed: false, rewardType: 'egg' },
+                        { slotIndex: 3, monthLabel: '', eggs: 0, cookies: 0, claimed: false, rewardType: 'egg' }
+                      ];
+                      const claimedEggs = slots
+                        .filter((s) => s.claimed && (s.rewardType || 'egg') === 'egg')
+                        .reduce((a, s) => a + (Number(s.eggs) || 0), 0);
+                      const claimedCookies = slots
+                        .filter((s) => s.claimed && s.rewardType === 'diy')
+                        .reduce((a, s) => a + (s.cookies !== undefined ? Number(s.cookies) || 0 : (Number(s.eggs) || 0) * 100), 0);
+                      const remEggs = slots
+                        .filter((s) => !s.claimed)
+                        .reduce((a, s) => a + (Number(s.eggs) || 0), 0);
+                      const remCookies = slots
+                        .filter((s) => !s.claimed)
+                        .reduce((a, s) => a + (s.cookies !== undefined ? Number(s.cookies) || 0 : (Number(s.eggs) || 0) * 100), 0);
+
+                      return `
+                        <tr class="${idx % 2 === 0 ? 'bg-white/75' : 'bg-pink-50/45'} hover:bg-pink-100/40 transition">
+                          <td class="py-4 px-4">
+                            <div class="font-extrabold text-purple-950">${escapeHtml(m.ign)}</div>
+                            <div class="text-xs text-slate-500">ชื่อเล่น: ${escapeHtml(m.nickname)}</div>
+                          </td>
+                          ${slots
+                            .map((slot) => {
+                              const currentType = slot.rewardType || 'egg';
+                              const cookieVal = slot.cookies !== undefined ? Number(slot.cookies) || 0 : (Number(slot.eggs) || 0) * 100;
+                              const sharedLabel = state.rewardSlotMonths[`slot${slot.slotIndex}`] || slot.monthLabel || '-';
+
+                              if (state.isAdmin) {
+                                return `
+                                  <td class="py-3 px-3 text-center">
+                                    <div class="p-2.5 rounded-2xl bg-pink-50/90 border border-pink-200 space-y-2 inline-block min-w-[205px]">
+                                      <div class="grid grid-cols-2 gap-1.5 text-left">
+                                        <div>
+                                          <label class="block text-[10px] text-amber-800 font-bold mb-0.5">🥚 จำนวนฟอง</label>
+                                          <input id="egg_${m.id}_${slot.slotIndex}" type="number" placeholder="ฟอง" value="${slot.eggs || ''}" oninput="updateRewardSlot('${m.id}', ${slot.slotIndex}, 'eggs', this.value)" class="w-full px-2 py-1 rounded bg-white border border-amber-300 text-xs text-amber-900 font-bold" />
+                                        </div>
+                                        <div>
+                                          <label class="block text-[10px] text-purple-800 font-bold mb-0.5">🍪 จำนวนคุ้กกี้</label>
+                                          <input id="cookie_${m.id}_${slot.slotIndex}" type="number" placeholder="คุ้กกี้" value="${cookieVal || ''}" oninput="updateRewardSlot('${m.id}', ${slot.slotIndex}, 'cookies', this.value)" class="w-full px-2 py-1 rounded bg-white border border-purple-300 text-xs text-purple-900 font-bold" />
+                                        </div>
+                                      </div>
+                                      <div class="flex items-center justify-between gap-1 bg-white/90 p-1 rounded-lg border border-pink-200">
+                                        <label class="flex items-center gap-1 text-[11px] text-amber-900 font-bold cursor-pointer px-1">
+                                          <input type="checkbox" ${currentType === 'egg' ? 'checked' : ''} onchange="updateRewardSlot('${m.id}', ${slot.slotIndex}, 'rewardType', 'egg')" class="accent-amber-500" />
+                                          <span>🥚 ไข่</span>
+                                        </label>
+                                        <label class="flex items-center gap-1 text-[11px] text-purple-900 font-bold cursor-pointer px-1">
+                                          <input type="checkbox" ${currentType === 'diy' ? 'checked' : ''} onchange="updateRewardSlot('${m.id}', ${slot.slotIndex}, 'rewardType', 'diy')" class="accent-purple-600" />
+                                          <span>🍪 DIY (คุ้กกี้)</span>
+                                        </label>
+                                      </div>
+                                      <div class="flex items-center justify-between gap-1">
+                                        <button onclick="updateRewardSlot('${m.id}', ${slot.slotIndex}, 'claimed', ${!slot.claimed})" class="flex-1 py-1 px-2 rounded text-[11px] font-bold transition ${
+                                          slot.claimed
+                                            ? 'bg-emerald-200 text-emerald-950 border border-emerald-400'
+                                            : 'bg-amber-200 text-amber-950 border border-amber-400'
+                                        }">
+                                          ${slot.claimed ? `✓ รับ${currentType === 'diy' ? 'คุ้กกี้' : 'ไข่'}แล้ว` : 'รอรับรางวัล'}
+                                        </button>
+                                        <button onclick="clearRewardSlot('${m.id}', ${slot.slotIndex})" class="px-2 py-1 rounded bg-rose-200 hover:bg-rose-300 text-rose-900 text-[11px] font-bold">
+                                          เคลียร์
+                                        </button>
+                                      </div>
+                                    </div>
+                                  </td>
+                                `;
+                              }
+
+                              if ((Number(slot.eggs) || 0) > 0 || cookieVal > 0) {
+                                return `
+                                  <td class="py-3 px-3 text-center">
+                                    <div class="inline-flex flex-col items-center px-3 py-2 rounded-xl border min-w-[145px] ${
+                                      slot.claimed
+                                        ? currentType === 'diy'
+                                          ? 'bg-purple-100/80 border-purple-300 text-purple-950'
+                                          : 'bg-emerald-100/80 border-emerald-300 text-emerald-950'
+                                        : 'bg-amber-100/80 border-amber-300 text-amber-950'
+                                    }">
+                                      <span class="text-[11px] font-bold opacity-80">รอบ ${escapeHtml(sharedLabel)}</span>
+                                      ${
+                                        currentType === 'diy'
+                                          ? `<span class="font-extrabold text-purple-900">🍪 ${cookieVal.toLocaleString()} คุ้กกี้</span>`
+                                          : `<span class="font-extrabold text-amber-900">🥚 ${Number(slot.eggs).toLocaleString()} ฟอง</span>`
+                                      }
+                                      <span class="text-[10px] mt-0.5 font-bold">
+                                        ${
+                                          slot.claimed
+                                            ? currentType === 'diy'
+                                              ? '✓ รับของ DIY (คุ้กกี้) แล้ว'
+                                              : '✓ รับเป็นไข่แล้ว'
+                                            : `⏳ ค้างรับ (${slot.eggs} ฟอง / ${cookieVal.toLocaleString()} คุ้กกี้)`
+                                        }
+                                      </span>
+                                    </div>
+                                  </td>
+                                `;
+                              }
+
+                              return `<td class="py-3 px-3 text-center"><span class="text-xs text-slate-400">- ว่าง -</span></td>`;
+                            })
+                            .join('')}
+                          <td class="py-4 px-4 text-right font-mono">
+                            ${
+                              claimedEggs === 0 && claimedCookies === 0
+                                ? '<span class="text-slate-400 text-xs">ยังไม่มีประวัติรับ</span>'
+                                : `
+                                  ${claimedEggs > 0 ? `<div class="text-xs sm:text-sm font-extrabold text-emerald-700">🥚 ไข่: ${claimedEggs.toLocaleString()} ฟอง</div>` : ''}
+                                  ${claimedCookies > 0 ? `<div class="text-xs sm:text-sm font-extrabold text-purple-700">🍪 DIY: ${claimedCookies.toLocaleString()} คุ้กกี้</div>` : ''}
+                                `
+                            }
+                          </td>
+                          <td class="py-4 px-4 text-right font-mono">
+                            <div class="font-extrabold text-amber-800 text-base">🥚 ${remEggs.toLocaleString()} ฟอง</div>
+                            <div class="text-xs font-bold text-purple-700">หรือ 🍪 ${remCookies.toLocaleString()} คุ้กกี้</div>
+                          </td>
+                        </tr>
+                      `;
+                    })
+                    .join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderModals() {
+      let html = '';
+
+      // 1. Admin Login Modal
+      if (state.showAdminModal) {
+        html += `
+          <div class="fixed inset-0 z-50 bg-purple-950/40 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="w-full max-w-md rounded-3xl bg-white/95 border-2 border-pink-300 p-6 shadow-2xl space-y-5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-lg font-extrabold text-purple-950">🛡️ เข้าสู่ระบบผู้ดูแลระบบ (Admin)</h3>
+                <button onclick="closeAdminModal()" class="w-8 h-8 rounded-full bg-pink-100 text-pink-900 font-bold">✕</button>
+              </div>
+              <form onsubmit="submitAdminLogin(event)" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">User ID ผู้ดูแลระบบ</label>
+                  <input id="adminUserInput" type="text" required autofocus placeholder="กรอก User ID" class="w-full px-4 py-2.5 rounded-xl bg-pink-50/60 border border-pink-300 text-purple-950 focus:outline-none focus:border-purple-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">รหัสผ่าน (Password)</label>
+                  <input id="adminPassInput" type="password" required placeholder="กรอกรหัสผ่าน" class="w-full px-4 py-2.5 rounded-xl bg-pink-50/60 border border-pink-300 text-purple-950 focus:outline-none focus:border-purple-500" />
+                  ${state.adminError ? `<p class="text-xs text-rose-600 font-bold mt-1.5">${escapeHtml(state.adminError)}</p>` : ''}
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                  <button type="button" onclick="closeAdminModal()" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-700 text-sm font-bold">ยกเลิก</button>
+                  <button type="submit" class="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-bold shadow">เข้าสู่ระบบ Admin</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        `;
+      }
+
+      // 2. Add / Edit Member Modal
+      if (state.memberModal) {
+        const m = state.memberModal.member;
+        const isAdd = state.memberModal.mode === 'add';
+        html += `
+          <div class="fixed inset-0 z-50 bg-purple-950/40 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="w-full max-w-lg rounded-3xl bg-white/95 border-2 border-pink-300 p-6 shadow-2xl space-y-4">
+              <div class="flex items-center justify-between border-b border-pink-200 pb-3">
+                <h3 class="text-lg font-extrabold text-purple-950">
+                  ${isAdd ? '➕ เพิ่มรายชื่อสมาชิกใหม่' : `✏️ แก้ไขข้อมูล: ${escapeHtml(m.nickname)}`}
+                </h3>
+                <button onclick="closeMemberModal()" class="w-8 h-8 rounded-full bg-pink-100 text-pink-900 font-bold">✕</button>
+              </div>
+              <form onsubmit="submitMemberModal(event)" class="space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">ชื่อเล่น *</label>
+                    <input id="fmNickname" type="text" required value="${escapeHtml(m.nickname)}" class="w-full px-3.5 py-2 rounded-xl bg-pink-50/60 border border-pink-300 text-sm text-purple-950" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">ชื่อตัวละคร (IGN) *</label>
+                    <input id="fmIgn" type="text" required value="${escapeHtml(m.ign)}" class="w-full px-3.5 py-2 rounded-xl bg-pink-50/60 border border-pink-300 text-sm text-purple-950" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">วันเกิด (เช่น 15 ธ.ค.)</label>
+                    <input id="fmBirthday" type="text" placeholder="เช่น 15 ธ.ค." value="${escapeHtml(m.birthday || '')}" class="w-full px-3.5 py-2 rounded-xl bg-pink-50/60 border border-pink-300 text-sm text-purple-950" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">สถานะสมาชิก</label>
+                    <select id="fmStatus" class="w-full px-3 py-2 rounded-xl bg-pink-50/60 border border-pink-300 text-sm text-purple-950">
+                      <option value="ปกติ" ${m.status === 'ปกติ' ? 'selected' : ''}>ปกติ</option>
+                      <option value="เข้าใหม่" ${m.status === 'เข้าใหม่' ? 'selected' : ''}>เข้าใหม่</option>
+                      <option value="Freeze" ${m.status === 'Freeze' ? 'selected' : ''}>Freeze (ยกเว้นอันดับ)</option>
+                      <option value="หัวกิลเควส" ${m.status === 'หัวกิลเควส' ? 'selected' : ''}>หัวกิลเควส (ยกเว้นอันดับ)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">อันดับก่อนหน้า</label>
+                    <input id="fmPrevRank" type="number" placeholder="1-10" value="${m.prevRank || ''}" class="w-full px-3.5 py-2 rounded-xl bg-pink-50/60 border border-pink-300 text-sm text-purple-950" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">แต้มเดือน (${escapeHtml(state.monthLabels.prev)})</label>
+                    <input id="fmPrevTotal" type="number" value="${m.prevMonthTotal || 0}" class="w-full px-3.5 py-2 rounded-xl bg-pink-50/60 border border-pink-300 text-sm font-mono text-purple-950" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">แต้มเดือน (${escapeHtml(state.monthLabels.current)})</label>
+                    <input id="fmCurrTotal" type="number" value="${m.currentMonthTotal || 0}" class="w-full px-3.5 py-2 rounded-xl bg-pink-50/60 border border-pink-300 text-sm font-mono text-purple-950" />
+                  </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-pink-200">
+                  <button type="button" onclick="closeMemberModal()" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-700 text-sm font-bold">ยกเลิก</button>
+                  <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold">💾 บันทึกข้อมูล</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        `;
+      }
+
+      // 3. Edit Rules Modal
+      if (state.ruleModal) {
+        html += `
+          <div class="fixed inset-0 z-50 bg-purple-950/40 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="w-full max-w-xl rounded-3xl bg-white/95 border-2 border-pink-300 p-6 shadow-2xl space-y-4">
+              <h3 class="text-lg font-extrabold text-purple-950">✏️ แก้ไขข้อความกฎและกติกา (ขึ้นบรรทัดใหม่เพื่อแบ่งข้อ)</h3>
+              <form onsubmit="submitRuleModal(event)" class="space-y-4">
+                <textarea id="ruleDraftTextarea" rows="7" class="w-full p-3.5 rounded-2xl bg-pink-50/60 border border-pink-300 text-sm text-purple-950 leading-relaxed focus:outline-none">${escapeHtml(state.ruleModal.text)}</textarea>
+                <div class="flex justify-end gap-2">
+                  <button type="button" onclick="closeRuleModal()" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-700 text-sm font-bold">ยกเลิก</button>
+                  <button type="submit" class="px-5 py-2 rounded-xl bg-purple-600 text-white text-sm font-bold">บันทึกกติกา</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        `;
+      }
+
+      // 4. Confirm Dialog Modal
+      if (state.confirmModal) {
+        html += `
+          <div class="fixed inset-0 z-50 bg-purple-950/40 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="w-full max-w-md rounded-3xl bg-white/95 border-2 border-amber-300 p-6 shadow-2xl space-y-4">
+              <h3 class="text-lg font-extrabold text-purple-950">⚠️ ${escapeHtml(state.confirmModal.title)}</h3>
+              <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(state.confirmModal.message)}</p>
+              <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeConfirm()" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-700 text-sm font-bold">ยกเลิก</button>
+                <button onclick="executeConfirm()" class="px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 text-sm font-extrabold">ยืนยันดำเนินการ</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return html;
+    }
+
+    function renderApp() {
+      const root = document.getElementById('app');
+      if (!root) return;
+
+      if (state.loading) {
+        root.innerHTML = `
+          <div class="min-h-screen flex flex-col items-center justify-center p-4">
+            <div class="w-12 h-12 border-4 border-pink-400 border-t-transparent rounded-full animate-spin mb-4"></div>
+            <p class="text-base font-bold text-purple-900">กำลังโหลดข้อมูลกิจกรรมล่าล้างแต้ม C L I M A X...</p>
+          </div>
+        `;
+        return;
+      }
+
+      const data = getComputedData();
+
+      root.innerHTML = `
+        <!-- STICKY TOP HEADER -->
+        <header class="sticky top-0 z-40 pink-glass border-b border-pink-200/90">
+          <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <div onclick="setTab('home')" class="flex items-center gap-2 sm:gap-3.5 cursor-pointer">
+              ${renderTouchLogo()}
+              <div class="h-9 w-px bg-pink-200 hidden sm:block"></div>
+              ${renderClimaxLogo()}
+              <div class="hidden md:block">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider bg-gradient-to-r from-pink-400 to-purple-500 text-white rounded-full">
+                    GUILD EVENT
+                  </span>
+                  <span class="text-xs text-emerald-700 font-bold flex items-center gap-1">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    พร้อมดูข้อมูลสด
+                  </span>
+                </div>
+                <h1 class="text-lg lg:text-xl font-black text-purple-950 tracking-wide">
+                  กิจกรรมล่าล้างแต้ม C L I M A X
+                </h1>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <nav class="hidden lg:flex items-center bg-pink-100/80 p-1 rounded-2xl border border-pink-200">
+                <button onclick="setTab('home')" class="px-3.5 py-2 rounded-xl text-sm font-bold transition ${
+                  state.activeTab === 'home' ? 'bg-purple-600 text-white shadow' : 'text-purple-900 hover:bg-white/60'
+                }">หน้าแรก & สรุปผล</button>
+                <button onclick="setTab('members')" class="px-3.5 py-2 rounded-xl text-sm font-bold transition ${
+                  state.activeTab === 'members' ? 'bg-purple-600 text-white shadow' : 'text-purple-900 hover:bg-white/60'
+                }">รายละเอียดสมาชิก</button>
+                <button onclick="setTab('annual')" class="px-3.5 py-2 rounded-xl text-sm font-bold transition ${
+                  state.activeTab === 'annual' ? 'bg-purple-600 text-white shadow' : 'text-purple-900 hover:bg-white/60'
+                }">แต้มสะสมรายปี (12 เดือน)</button>
+                <button onclick="setTab('rewards')" class="px-3.5 py-2 rounded-xl text-sm font-bold transition ${
+                  state.activeTab === 'rewards' ? 'bg-amber-400 text-amber-950 shadow' : 'text-amber-800 hover:bg-white/60'
+                }">รางวัลที่ได้รับ & คงเหลือ</button>
+              </nav>
+
+              ${
+                state.isAdmin
+                  ? `<div class="flex items-center gap-1.5">
+                      <button onclick="manualSaveAll()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold shadow transition">
+                        💾 บันทึกข้อมูล
+                      </button>
+                      <button onclick="logoutAdmin()" class="px-3 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 border border-rose-300 text-rose-800 text-xs sm:text-sm font-bold transition">
+                        🔒 ออกจาก Admin
+                      </button>
+                    </div>`
+                  : `<button onclick="openAdminModal()" class="px-3.5 py-2 rounded-xl bg-white/90 hover:bg-white border border-pink-300 text-purple-900 text-xs sm:text-sm font-extrabold shadow-sm transition">
+                      🔓 Admin แก้ไข
+                    </button>`
+              }
+            </div>
+          </div>
+
+          <!-- Mobile Navigation Bar -->
+          <div class="lg:hidden flex overflow-x-auto no-scrollbar border-t border-pink-200/80 bg-white/70 px-3 py-2 gap-2">
+            <button onclick="setTab('home')" class="whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold ${
+              state.activeTab === 'home' ? 'bg-pink-500 text-white' : 'bg-pink-100 text-purple-900'
+            }">หน้าแรก & สรุปผล</button>
+            <button onclick="setTab('members')" class="whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold ${
+              state.activeTab === 'members' ? 'bg-pink-500 text-white' : 'bg-pink-100 text-purple-900'
+            }">รายละเอียดสมาชิก</button>
+            <button onclick="setTab('annual')" class="whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold ${
+              state.activeTab === 'annual' ? 'bg-pink-500 text-white' : 'bg-pink-100 text-purple-900'
+            }">สะสม 12 เดือน (ต.ค.-ก.ย.)</button>
+            <button onclick="setTab('rewards')" class="whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold ${
+              state.activeTab === 'rewards' ? 'bg-amber-400 text-amber-950' : 'bg-amber-100 text-amber-900'
+            }">รางวัลที่ได้รับ/คงเหลือ</button>
+          </div>
+        </header>
+
+        <!-- MAIN PAGE CONTAINER -->
+        <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-6 space-y-8">
+          ${
+            state.activeTab === 'home'
+              ? renderHomeTab(data)
+              : state.activeTab === 'members'
+              ? renderMembersTab(data)
+              : state.activeTab === 'annual'
+              ? renderAnnualTab(data)
+              : renderRewardsTab(data)
+          }
+        </main>
+
+        <!-- FLOATING DRAGGABLE & MOUSE-TRACKING BIRTHDAY BUBBLE -->
+        ${renderFloatingBirthdayBubble(data.currentMonthObj, data.birthdayMembers)}
+
+        <!-- TOAST NOTIFICATION -->
+        ${
+          state.toast
+            ? `<div class="fixed bottom-5 right-5 z-50">
+                <div class="px-4 py-3 rounded-2xl shadow-xl border-2 text-sm font-bold ${
+                  state.toast.type === 'error'
+                    ? 'bg-rose-100 border-rose-400 text-rose-900'
+                    : 'bg-emerald-100 border-emerald-400 text-emerald-950'
+                }">
+                  ${state.toast.type === 'error' ? '⚠️' : '✅'} ${escapeHtml(state.toast.msg)}
+                </div>
+              </div>`
+            : ''
+        }
+
+        <!-- MODALS -->
+        ${renderModals()}
+      `;
+    }
+
+    // =========================================================================
+    // FLOATING BUBBLE INTERACTION: DRAG & DROP + MOUSE PARALLAX + SCROLL FLOAT
+    // =========================================================================
+    let lastScrollY = window.scrollY || 0;
+    let scrollOffset = 0;
+    let mouseOffsetX = 0;
+    let mouseOffsetY = 0;
+    let scrollResetTimer = null;
+    let isDraggingBubble = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let initialBubbleLeft = 0;
+    let initialBubbleTop = 0;
+    window._bubbleWasDragged = false;
+
+    function applyBubbleTransform() {
+      if (isDraggingBubble) return;
+      const bubbleEl = document.getElementById('birthdayFloatingWrapper');
+      if (bubbleEl) {
+        bubbleEl.style.transform = `translate3d(${mouseOffsetX}px, ${scrollOffset + mouseOffsetY}px, 0)`;
+      }
+    }
+
+    window.startBubbleDrag = function (e) {
+      if (e.type === 'mousedown' && e.button !== 0) return;
+      const bubbleEl = document.getElementById('birthdayFloatingWrapper');
+      if (!bubbleEl) return;
+
+      const clientX = e.type === 'touchstart' ? e.touches[0].clientX : e.clientX;
+      const clientY = e.type === 'touchstart' ? e.touches[0].clientY : e.clientY;
+      const rect = bubbleEl.getBoundingClientRect();
+
+      isDraggingBubble = true;
+      window._bubbleWasDragged = false;
+      dragStartX = clientX;
+      dragStartY = clientY;
+      initialBubbleLeft = rect.left;
+      initialBubbleTop = rect.top;
+
+      bubbleEl.style.left = `${rect.left}px`;
+      bubbleEl.style.top = `${rect.top}px`;
+      bubbleEl.style.bottom = 'auto';
+      bubbleEl.style.right = 'auto';
+      bubbleEl.style.transform = 'translate3d(0px, 0px, 0)';
+      bubbleEl.classList.add('is-dragging');
+    };
+
+    function handleBubbleMove(e) {
+      if (!isDraggingBubble) {
+        if (e.type === 'mousemove') {
+          const normX = (e.clientX / window.innerWidth) - 0.5;
+          const normY = (e.clientY / window.innerHeight) - 0.5;
+          mouseOffsetX = normX * 22;
+          mouseOffsetY = normY * 22;
+          applyBubbleTransform();
+        }
+        return;
+      }
+
+      const bubbleEl = document.getElementById('birthdayFloatingWrapper');
+      if (!bubbleEl) return;
+
+      const clientX = e.type === 'touchmove' ? e.touches[0].clientX : e.clientX;
+      const clientY = e.type === 'touchmove' ? e.touches[0].clientY : e.clientY;
+      const dx = clientX - dragStartX;
+      const dy = clientY - dragStartY;
+
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+        window._bubbleWasDragged = true;
+      }
+
+      const rect = bubbleEl.getBoundingClientRect();
+      const maxLeft = Math.max(8, window.innerWidth - rect.width - 8);
+      const maxTop = Math.max(8, window.innerHeight - rect.height - 8);
+      const nextLeft = Math.min(maxLeft, Math.max(8, initialBubbleLeft + dx));
+      const nextTop = Math.min(maxTop, Math.max(8, initialBubbleTop + dy));
+
+      bubbleEl.style.left = `${nextLeft}px`;
+      bubbleEl.style.top = `${nextTop}px`;
+      state.bubblePos = { left: nextLeft, top: nextTop };
+    }
+
+    function handleBubbleEnd() {
+      if (!isDraggingBubble) return;
+      isDraggingBubble = false;
+      const bubbleEl = document.getElementById('birthdayFloatingWrapper');
+      if (bubbleEl) {
+        bubbleEl.classList.remove('is-dragging');
+      }
+      setTimeout(() => {
+        window._bubbleWasDragged = false;
+      }, 60);
+    }
+
+    window.addEventListener('mousemove', handleBubbleMove, { passive: true });
+    window.addEventListener('mouseup', handleBubbleEnd);
+    window.addEventListener('touchmove', handleBubbleMove, { passive: true });
+    window.addEventListener('touchend', handleBubbleEnd);
+
+    window.addEventListener('scroll', () => {
+      if (isDraggingBubble) return;
+      const currentScrollY = window.scrollY || 0;
+      const delta = currentScrollY - lastScrollY;
+      lastScrollY = currentScrollY;
+
+      scrollOffset = Math.max(-24, Math.min(24, scrollOffset - delta * 0.25));
+      applyBubbleTransform();
+
+      clearTimeout(scrollResetTimer);
+      scrollResetTimer = setTimeout(() => {
+        scrollOffset = 0;
+        applyBubbleTransform();
+      }, 180);
+    }, { passive: true });
+
+    // Initial render trigger
+    renderApp();
+  </script>
+</body>
+</html>
