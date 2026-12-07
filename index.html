@@ -265,15 +265,39 @@
       return changed;
     }
 
+    // Load any existing localStorage data immediately as baseline (auto-migrates to Firebase on first open)
+    try {
+      const savedLocalInit = localStorage.getItem('climax_guild_state_v1');
+      if (savedLocalInit) {
+        const parsedInit = JSON.parse(savedLocalInit);
+        if (parsedInit.members && parsedInit.members.length > 0) state.members = parsedInit.members;
+        if (parsedInit.rules) state.rules = parsedInit.rules;
+        if (parsedInit.monthLabels) state.monthLabels = parsedInit.monthLabels;
+        if (parsedInit.rewardSlotMonths) state.rewardSlotMonths = parsedInit.rewardSlotMonths;
+        if (parsedInit.lastAutoResetMonth) state.lastAutoResetMonth = parsedInit.lastAutoResetMonth;
+        syncEarnedToAnnualHistory();
+      }
+    } catch (err) {}
+
     // =========================================================================
     // FIREBASE INITIALIZATION
     // =========================================================================
     let db = null;
     let auth = null;
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'climax-guild-tracker';
+    const appId = 'climax-guild-ccefb';
 
     try {
-      const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+      const firebaseConfig = typeof __firebase_config !== 'undefined'
+        ? JSON.parse(__firebase_config)
+        : {
+            apiKey: "AIzaSyACVwV3po5f2I9t8Eii2zylw-yP-9IIvVc",
+            authDomain: "climax-guild-ccefb.firebaseapp.com",
+            projectId: "climax-guild-ccefb",
+            storageBucket: "climax-guild-ccefb.firebasestorage.app",
+            messagingSenderId: "781345947925",
+            appId: "1:781345947925:web:654c090c8775b95447291c",
+            measurementId: "G-ZE9QBVV1LL"
+          };
       if (firebaseConfig && firebaseConfig.apiKey) {
         const fbApp = initializeApp(firebaseConfig);
         auth = getAuth(fbApp);
@@ -316,7 +340,7 @@
                 rules: state.rules,
                 monthLabels: state.monthLabels,
                 rewardSlotMonths: state.rewardSlotMonths,
-                lastAutoResetMonth: ''
+                lastAutoResetMonth: state.lastAutoResetMonth
               }).catch(() => {});
             }
             state.syncStatus = 'synced';
@@ -333,20 +357,6 @@
         throw new Error('No Firebase config');
       }
     } catch (e) {
-      const savedLocal = localStorage.getItem('climax_guild_state_v1');
-      if (savedLocal) {
-        try {
-          const parsed = JSON.parse(savedLocal);
-          if (parsed.members) state.members = parsed.members;
-          if (parsed.rules) state.rules = parsed.rules;
-          if (parsed.monthLabels) state.monthLabels = parsed.monthLabels;
-          if (parsed.rewardSlotMonths) state.rewardSlotMonths = parsed.rewardSlotMonths;
-          if (parsed.lastAutoResetMonth) state.lastAutoResetMonth = parsed.lastAutoResetMonth;
-        } catch (err) {}
-      }
-      if (syncEarnedToAnnualHistory()) {
-        persistState();
-      }
       state.syncStatus = 'local';
       state.loading = false;
       checkFirstDayAutoReset();
@@ -728,6 +738,31 @@
       } else {
         slot[field] = rawVal;
       }
+
+      // Live-update 3-month total & remaining columns without losing input focus
+      const totalEggs = m.rewardSlots.reduce((a, s) => a + (Number(s.eggs) || 0), 0);
+      const totalCookies = m.rewardSlots.reduce(
+        (a, s) => a + (s.cookies !== undefined ? Number(s.cookies) || 0 : (Number(s.eggs) || 0) * 100),
+        0
+      );
+      const remEggs = m.rewardSlots
+        .filter((s) => !s.claimed)
+        .reduce((a, s) => a + (Number(s.eggs) || 0), 0);
+      const remCookies = m.rewardSlots
+        .filter((s) => !s.claimed)
+        .reduce(
+          (a, s) => a + (s.cookies !== undefined ? Number(s.cookies) || 0 : (Number(s.eggs) || 0) * 100),
+          0
+        );
+
+      const totEggEl = document.getElementById(`rwTotEgg_${id}`);
+      const totCookieEl = document.getElementById(`rwTotCookie_${id}`);
+      const remEggEl = document.getElementById(`rwRemEgg_${id}`);
+      const remCookieEl = document.getElementById(`rwRemCookie_${id}`);
+      if (totEggEl) totEggEl.textContent = `🥚 ${totalEggs.toLocaleString()} ฟอง`;
+      if (totCookieEl) totCookieEl.textContent = `หรือ 🍪 ${totalCookies.toLocaleString()} คุ้กกี้`;
+      if (remEggEl) remEggEl.textContent = `🥚 ${remEggs.toLocaleString()} ฟอง`;
+      if (remCookieEl) remCookieEl.textContent = `หรือ 🍪 ${remCookies.toLocaleString()} คุ้กกี้`;
 
       persistState();
       if (field !== 'eggs' && field !== 'cookies') {
@@ -1706,13 +1741,13 @@
               <table class="w-full text-left border-collapse">
                 <thead>
                   <tr class="bg-pink-100/95 text-purple-950 text-xs uppercase tracking-wider border-b border-pink-200">
-                    <th class="py-4 px-4">สมาชิก / ตัวละคร</th>
+                    <th class="py-4 px-4 whitespace-nowrap">สมาชิก / ตัวละคร</th>
                     ${[1, 2, 3]
                       .map((slotNum) => {
                         const slotKey = `slot${slotNum}`;
                         const sharedMonth = state.rewardSlotMonths[slotKey] || '';
                         return `
-                        <th class="py-3.5 px-3 text-center">
+                        <th class="py-3.5 px-3 text-center whitespace-nowrap">
                           <div class="font-extrabold">ช่องสะสมเดือนที่ ${slotNum}</div>
                           ${
                             state.isAdmin
@@ -1728,15 +1763,16 @@
                       `;
                       })
                       .join('')}
-                    <th class="py-4 px-4 text-right text-emerald-800">รับไปแล้ว (แยกประเภท)</th>
-                    <th class="py-4 px-4 text-right text-amber-800">รางวัลคงเหลือ (ไข่ / คุ้กกี้)</th>
-                    ${state.isAdmin ? '<th class="py-4 px-3 text-center">จัดการ</th>' : ''}
+                    <th class="py-4 px-4 text-right text-purple-900 whitespace-nowrap bg-purple-100/70">รวมทั้ง 3 เดือน</th>
+                    <th class="py-4 px-4 text-right text-emerald-800 whitespace-nowrap">รับไปแล้ว (แยกประเภท)</th>
+                    <th class="py-4 px-4 text-right text-amber-800 whitespace-nowrap">รางวัลคงเหลือ (ไข่ / คุ้กกี้)</th>
+                    ${state.isAdmin ? '<th class="py-4 px-3 text-center whitespace-nowrap">จัดการ</th>' : ''}
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-pink-100 text-sm bg-white/65">
                   ${
                     eligibleMembers.length === 0
-                      ? `<tr><td colspan="${state.isAdmin ? 7 : 6}" class="py-8 text-center text-slate-500">ยังไม่มีรายชื่อในตารางสะสมรางวัล (แอดมินสามารถกดปุ่ม "+ เพิ่มรายชื่อรับรางวัล" ด้านบนได้)</td></tr>`
+                      ? `<tr><td colspan="${state.isAdmin ? 8 : 7}" class="py-8 text-center text-slate-500">ยังไม่มีรายชื่อในตารางสะสมรางวัล (แอดมินสามารถกดปุ่ม "+ เพิ่มรายชื่อรับรางวัล" ด้านบนได้)</td></tr>`
                       : eligibleMembers
                           .map((m, idx) => {
                             const slots = m.rewardSlots || [
@@ -1744,6 +1780,11 @@
                               { slotIndex: 2, monthLabel: '', eggs: 0, cookies: 0, claimed: false, rewardType: 'egg' },
                               { slotIndex: 3, monthLabel: '', eggs: 0, cookies: 0, claimed: false, rewardType: 'egg' }
                             ];
+                            const total3Eggs = slots.reduce((a, s) => a + (Number(s.eggs) || 0), 0);
+                            const total3Cookies = slots.reduce(
+                              (a, s) => a + (s.cookies !== undefined ? Number(s.cookies) || 0 : (Number(s.eggs) || 0) * 100),
+                              0
+                            );
                             const claimedEggs = slots
                               .filter((s) => s.claimed && (s.rewardType || 'egg') === 'egg')
                               .reduce((a, s) => a + (Number(s.eggs) || 0), 0);
@@ -1759,7 +1800,7 @@
 
                             return `
                               <tr class="${idx % 2 === 0 ? 'bg-white/75' : 'bg-pink-50/45'} hover:bg-pink-100/40 transition">
-                                <td class="py-4 px-4">
+                                <td class="py-4 px-4 whitespace-nowrap">
                                   <div class="font-extrabold text-purple-950">${escapeHtml(m.ign)}</div>
                                   <div class="text-xs text-slate-500">ชื่อเล่น: ${escapeHtml(m.nickname)}</div>
                                 </td>
@@ -1843,7 +1884,11 @@
                                     return `<td class="py-3 px-3 text-center"><span class="text-xs text-slate-400">- ว่าง -</span></td>`;
                                   })
                                   .join('')}
-                                <td class="py-4 px-4 text-right font-mono">
+                                <td class="py-4 px-4 text-right font-mono whitespace-nowrap bg-purple-50/60">
+                                  <div id="rwTotEgg_${m.id}" class="font-extrabold text-purple-900 text-base">🥚 ${total3Eggs.toLocaleString()} ฟอง</div>
+                                  <div id="rwTotCookie_${m.id}" class="text-xs font-bold text-pink-700">หรือ 🍪 ${total3Cookies.toLocaleString()} คุ้กกี้</div>
+                                </td>
+                                <td class="py-4 px-4 text-right font-mono whitespace-nowrap">
                                   ${
                                     claimedEggs === 0 && claimedCookies === 0
                                       ? '<span class="text-slate-400 text-xs">ยังไม่มีประวัติรับ</span>'
@@ -1853,14 +1898,14 @@
                                       `
                                   }
                                 </td>
-                                <td class="py-4 px-4 text-right font-mono">
-                                  <div class="font-extrabold text-amber-800 text-base">🥚 ${remEggs.toLocaleString()} ฟอง</div>
-                                  <div class="text-xs font-bold text-purple-700">หรือ 🍪 ${remCookies.toLocaleString()} คุ้กกี้</div>
+                                <td class="py-4 px-4 text-right font-mono whitespace-nowrap">
+                                  <div id="rwRemEgg_${m.id}" class="font-extrabold text-amber-800 text-base">🥚 ${remEggs.toLocaleString()} ฟอง</div>
+                                  <div id="rwRemCookie_${m.id}" class="text-xs font-bold text-purple-700">หรือ 🍪 ${remCookies.toLocaleString()} คุ้กกี้</div>
                                 </td>
                                 ${
                                   state.isAdmin
-                                    ? `<td class="py-4 px-3 text-center">
-                                        <button onclick="removeMemberFromRewardList('${m.id}')" title="ลบชื่อออกจากตารางรางวัล" class="px-2.5 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold transition">
+                                    ? `<td class="py-4 px-3 text-center whitespace-nowrap">
+                                        <button onclick="removeMemberFromRewardList('${m.id}')" title="ลบชื่อออกจากตารางรางวัล" class="px-2.5 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold transition whitespace-nowrap">
                                           🗑️ ลบชื่อ
                                         </button>
                                       </td>`
@@ -2095,7 +2140,7 @@
                   </span>
                   <span class="text-xs text-emerald-700 font-bold flex items-center gap-1">
                     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    พร้อมดูข้อมูลสด
+                    ${state.syncStatus === 'synced' ? 'ออนไลน์ซิงค์ทุกเครื่อง' : 'พร้อมดูข้อมูลสด'}
                   </span>
                 </div>
                 <h1 class="text-lg lg:text-xl font-black text-purple-950 tracking-wide">
