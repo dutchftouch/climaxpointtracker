@@ -362,6 +362,42 @@
     // =========================================================================
     // HELPER COMPUTATIONS & BIRTHDAY PARSER
     // =========================================================================
+    function resolveMonthKeyFromLabel(label) {
+      if (!label) return null;
+      const lower = String(label).trim().toLowerCase();
+      const mapList = [
+        { key: 'oct', keys: ['ต.ค.', 'ตค', 'ตุลา', 'oct'] },
+        { key: 'nov', keys: ['พ.ย.', 'พย', 'พฤศจิกา', 'nov'] },
+        { key: 'dec', keys: ['ธ.ค.', 'ธค', 'ธันวา', 'dec'] },
+        { key: 'jan', keys: ['ม.ค.', 'มค', 'มกรา', 'jan'] },
+        { key: 'feb', keys: ['ก.พ.', 'กพ', 'กุมภา', 'feb'] },
+        { key: 'mar', keys: ['มี.ค.', 'มีค', 'มีนา', 'mar'] },
+        { key: 'apr', keys: ['เม.ย.', 'เมย', 'เมษา', 'apr'] },
+        { key: 'may', keys: ['พ.ค.', 'พค', 'พฤษภา', 'may'] },
+        { key: 'jun', keys: ['มิ.ย.', 'มิย', 'มิถุนา', 'jun'] },
+        { key: 'jul', keys: ['ก.ค.', 'กค', 'กรกฎา', 'jul'] },
+        { key: 'aug', keys: ['ส.ค.', 'สค', 'สิงหา', 'aug'] },
+        { key: 'sep', keys: ['ก.ย.', 'กย', 'กันยา', 'sep'] },
+      ];
+      for (const item of mapList) {
+        if (item.keys.some((k) => lower.includes(k))) return item.key;
+      }
+      return null;
+    }
+
+    function syncMemberEarnedToAnnual(member) {
+      const targetMonthKey = resolveMonthKeyFromLabel(state.monthLabels.current);
+      if (!targetMonthKey) return;
+      if (!member.monthlyHistory) {
+        member.monthlyHistory = { oct: 0, nov: 0, dec: 0, jan: 0, feb: 0, mar: 0, apr: 0, may: 0, jun: 0, jul: 0, aug: 0, sep: 0 };
+      }
+      const hasCurr = member.currentMonthTotal !== '' && member.currentMonthTotal !== null && member.currentMonthTotal !== undefined;
+      const currVal = hasCurr ? Number(member.currentMonthTotal) || 0 : 0;
+      const prevVal = Number(member.prevMonthTotal) || 0;
+      const earned = hasCurr ? Math.max(0, currVal - prevVal) : 0;
+      member.monthlyHistory[targetMonthKey] = earned;
+    }
+
     function escapeHtml(str) {
       if (str === null || str === undefined) return '';
       return String(str)
@@ -586,6 +622,43 @@
 
     window.updateMonthLabel = (key, val) => {
       state.monthLabels[key] = val;
+      if (key === 'current') {
+        state.members.forEach((m) => syncMemberEarnedToAnnual(m));
+      }
+      persistState();
+    };
+
+    window.updateRewardSlotHeader = (slotKey, val) => {
+      state.rewardSlotMonths[slotKey] = val;
+      persistState();
+    };
+
+    window.updateMemberInline = (id, field, rawVal) => {
+      const m = state.members.find((item) => item.id === id);
+      if (!m) return;
+      if (field === 'birthday' || field === 'status') {
+        m[field] = rawVal;
+      } else if (field === 'currentMonthTotal' && String(rawVal).trim() === '') {
+        m[field] = '';
+      } else {
+        m[field] = Math.max(0, parseInt(rawVal, 10) || 0);
+      }
+
+      if (field === 'prevMonthTotal' || field === 'currentMonthTotal') {
+        syncMemberEarnedToAnnual(m);
+        const earnedEl = document.getElementById(`earned_${id}`);
+        const totalEl = document.getElementById(`total_${id}`);
+        const hasCurr = m.currentMonthTotal !== '' && m.currentMonthTotal !== null && m.currentMonthTotal !== undefined;
+        const currVal = hasCurr ? Number(m.currentMonthTotal) || 0 : 0;
+        const prevVal = Number(m.prevMonthTotal) || 0;
+        const earned = hasCurr ? Math.max(0, currVal - prevVal) : 0;
+        if (earnedEl) earnedEl.textContent = `+${earned.toLocaleString()}`;
+        if (totalEl) {
+          const hist = m.monthlyHistory || {};
+          const annualSum = MONTHS_FISCAL.reduce((sum, mo) => sum + (Number(hist[mo.key]) || 0), 0);
+          totalEl.textContent = annualSum.toLocaleString();
+        }
+      }
       persistState();
     };
 
@@ -715,7 +788,7 @@
       }
 
       if (state.memberModal.mode === 'add') {
-        state.members.push({
+        const newMember = {
           id: 'm_' + Date.now(),
           nickname,
           ign,
@@ -725,13 +798,15 @@
           prevMonthTotal,
           currentMonthTotal,
           prevRank: prevRankRaw ? parseInt(prevRankRaw, 10) : null,
-          monthlyHistory: { oct: 0, nov: 0, dec: prevMonthTotal, jan: Number(currentMonthTotal) || 0, feb: 0, mar: 0, apr: 0, may: 0, jun: 0, jul: 0, aug: 0, sep: 0 },
+          monthlyHistory: { oct: 0, nov: 0, dec: 0, jan: 0, feb: 0, mar: 0, apr: 0, may: 0, jun: 0, jul: 0, aug: 0, sep: 0 },
           rewardSlots: [
             { slotIndex: 1, monthLabel: '', eggs: 0, cookies: 0, claimed: false, rewardType: 'egg', updatedAt: '' },
             { slotIndex: 2, monthLabel: '', eggs: 0, cookies: 0, claimed: false, rewardType: 'egg', updatedAt: '' },
             { slotIndex: 3, monthLabel: '', eggs: 0, cookies: 0, claimed: false, rewardType: 'egg', updatedAt: '' }
           ]
-        });
+        };
+        syncMemberEarnedToAnnual(newMember);
+        state.members.push(newMember);
         showToast(`เพิ่มสมาชิก ${nickname} (${ign}) เรียบร้อยแล้ว`);
       } else {
         const target = state.members.find((m) => m.id === state.memberModal.member.id);
@@ -743,6 +818,7 @@
           target.prevRank = prevRankRaw ? parseInt(prevRankRaw, 10) : null;
           target.prevMonthTotal = prevMonthTotal;
           target.currentMonthTotal = currentMonthTotal;
+          syncMemberEarnedToAnnual(target);
         }
         showToast('บันทึกการแก้ไขข้อมูลสมาชิกแล้ว');
       }
@@ -1311,7 +1387,7 @@
                             <span class="text-xs select-none">🎂</span>
                             <input
                               type="text"
-                              placeholder="ใส่วันเกิด"
+                              placeholder="15 ธ.ค."
                               value="${escapeHtml(m.birthday || '')}"
                               onchange="updateMemberInline('${m.id}', 'birthday', this.value)"
                               class="w-[68px] bg-transparent text-center text-xs font-bold text-purple-950 placeholder-pink-400 focus:outline-none"
