@@ -181,6 +181,7 @@
       { id: 'm1', nickname: 'ดัช', ign: 'Şrˊsйακє', birthday: '9 เม.ย.', status: 'หัวกิลเควส', prevMonthTotal: 0, currentMonthTotal: '' }
     ].map((m) => ({
       ...m,
+      inRewardList: false,
       prevRank: null,
       monthlyHistory: { oct: 0, nov: 0, dec: 0, jan: 0, feb: 0, mar: 0, apr: 0, may: 0, jun: 0, jul: 0, aug: 0, sep: 0 },
       rewardSlots: [
@@ -199,7 +200,7 @@
       syncStatus: 'connecting',
       members: JSON.parse(JSON.stringify(RAW_MEMBERS)),
       rules: JSON.parse(JSON.stringify(INITIAL_RULES)),
-      monthLabels: { prevPrev: 'พ.ย. 69', prev: 'ธ.ค.', current: 'ม.ค.' },
+      monthLabels: { prevPrev: 'พ.ย. 69', prev: 'พ.ย.', current: 'ธ.ค.' },
       rewardSlotMonths: { slot1: 'ธ.ค.', slot2: 'ม.ค.', slot3: 'ก.พ.' },
       lastAutoResetMonth: '',
       activeTab: 'home',
@@ -208,12 +209,61 @@
       adminError: '',
       searchQuery: '',
       memberModal: null,
+      rewardAddModal: false,
       ruleModal: null,
       confirmModal: null,
       toast: null,
       birthdayBubbleCollapsed: false,
       bubblePos: null
     };
+
+    // =========================================================================
+    // AUTO-SYNC EARNED POINTS TO 12-MONTH ANNUAL HISTORY
+    // =========================================================================
+    function resolveMonthKey(labelStr) {
+      if (!labelStr) return null;
+      const lower = String(labelStr).trim().toLowerCase();
+      const map = [
+        { key: 'oct', keys: ['ต.ค.', 'ตค', 'ตุลา', 'oct'] },
+        { key: 'nov', keys: ['พ.ย.', 'พย', 'พฤศจิกา', 'nov'] },
+        { key: 'dec', keys: ['ธ.ค.', 'ธค', 'ธันวา', 'dec'] },
+        { key: 'jan', keys: ['ม.ค.', 'มค', 'มกรา', 'jan'] },
+        { key: 'feb', keys: ['ก.พ.', 'กพ', 'กุมภา', 'feb'] },
+        { key: 'mar', keys: ['มี.ค.', 'มีค', 'มีนา', 'mar'] },
+        { key: 'apr', keys: ['เม.ย.', 'เมย', 'เมษา', 'apr'] },
+        { key: 'may', keys: ['พ.ค.', 'พค', 'พฤษภา', 'may'] },
+        { key: 'jun', keys: ['มิ.ย.', 'มิย', 'มิถุนา', 'jun'] },
+        { key: 'jul', keys: ['ก.ค.', 'กค', 'กรกฎา', 'jul'] },
+        { key: 'aug', keys: ['ส.ค.', 'สค', 'สิงหา', 'aug'] },
+        { key: 'sep', keys: ['ก.ย.', 'กย', 'กันยา', 'sep'] },
+      ];
+      for (const item of map) {
+        if (item.keys.some((k) => lower.includes(k))) return item.key;
+      }
+      return null;
+    }
+
+    function syncEarnedToAnnualHistory() {
+      const targetKey = resolveMonthKey(state.monthLabels.current);
+      if (!targetKey) return false;
+      let changed = false;
+      state.members.forEach((m) => {
+        if (!m.monthlyHistory) {
+          m.monthlyHistory = { oct: 0, nov: 0, dec: 0, jan: 0, feb: 0, mar: 0, apr: 0, may: 0, jun: 0, jul: 0, aug: 0, sep: 0 };
+        }
+        const hasCurr = m.currentMonthTotal !== '' && m.currentMonthTotal !== null && m.currentMonthTotal !== undefined;
+        if (hasCurr) {
+          const currVal = Number(m.currentMonthTotal) || 0;
+          const prevVal = Number(m.prevMonthTotal) || 0;
+          const earned = Math.max(0, currVal - prevVal);
+          if ((Number(m.monthlyHistory[targetKey]) || 0) !== earned) {
+            m.monthlyHistory[targetKey] = earned;
+            changed = true;
+          }
+        }
+      });
+      return changed;
+    }
 
     // =========================================================================
     // FIREBASE INITIALIZATION
@@ -256,7 +306,11 @@
               if (d.monthLabels) state.monthLabels = d.monthLabels;
               if (d.rewardSlotMonths) state.rewardSlotMonths = d.rewardSlotMonths;
               if (d.lastAutoResetMonth) state.lastAutoResetMonth = d.lastAutoResetMonth;
+              if (syncEarnedToAnnualHistory()) {
+                persistState();
+              }
             } else {
+              syncEarnedToAnnualHistory();
               setDoc(docRef, {
                 members: state.members,
                 rules: state.rules,
@@ -268,15 +322,6 @@
             state.syncStatus = 'synced';
             state.loading = false;
             checkFirstDayAutoReset();
-            if (state.members.some((m) => {
-              const k = resolveMonthKeyFromLabel(state.monthLabels.current);
-              const hasCurr = m.currentMonthTotal !== '' && m.currentMonthTotal !== null && m.currentMonthTotal !== undefined;
-              const earned = hasCurr ? Math.max(0, (Number(m.currentMonthTotal) || 0) - (Number(m.prevMonthTotal) || 0)) : 0;
-              return k && earned > 0 && (!m.monthlyHistory || Number(m.monthlyHistory[k]) !== earned);
-            })) {
-              state.members.forEach((m) => syncMemberEarnedToAnnual(m));
-              persistState();
-            }
             renderApp();
           }, () => {
             state.syncStatus = 'local';
@@ -299,18 +344,12 @@
           if (parsed.lastAutoResetMonth) state.lastAutoResetMonth = parsed.lastAutoResetMonth;
         } catch (err) {}
       }
+      if (syncEarnedToAnnualHistory()) {
+        persistState();
+      }
       state.syncStatus = 'local';
       state.loading = false;
       checkFirstDayAutoReset();
-      if (state.members.some((m) => {
-        const k = resolveMonthKeyFromLabel(state.monthLabels.current);
-        const hasCurr = m.currentMonthTotal !== '' && m.currentMonthTotal !== null && m.currentMonthTotal !== undefined;
-        const earned = hasCurr ? Math.max(0, (Number(m.currentMonthTotal) || 0) - (Number(m.prevMonthTotal) || 0)) : 0;
-        return k && earned > 0 && (!m.monthlyHistory || Number(m.monthlyHistory[k]) !== earned);
-      })) {
-        state.members.forEach((m) => syncMemberEarnedToAnnual(m));
-        persistState();
-      }
     }
 
     async function persistState() {
@@ -380,42 +419,6 @@
     // =========================================================================
     // HELPER COMPUTATIONS & BIRTHDAY PARSER
     // =========================================================================
-    function resolveMonthKeyFromLabel(label) {
-      if (!label) return null;
-      const lower = String(label).trim().toLowerCase();
-      const mapList = [
-        { key: 'oct', keys: ['ต.ค.', 'ตค', 'ตุลา', 'oct'] },
-        { key: 'nov', keys: ['พ.ย.', 'พย', 'พฤศจิกา', 'nov'] },
-        { key: 'dec', keys: ['ธ.ค.', 'ธค', 'ธันวา', 'dec'] },
-        { key: 'jan', keys: ['ม.ค.', 'มค', 'มกรา', 'jan'] },
-        { key: 'feb', keys: ['ก.พ.', 'กพ', 'กุมภา', 'feb'] },
-        { key: 'mar', keys: ['มี.ค.', 'มีค', 'มีนา', 'mar'] },
-        { key: 'apr', keys: ['เม.ย.', 'เมย', 'เมษา', 'apr'] },
-        { key: 'may', keys: ['พ.ค.', 'พค', 'พฤษภา', 'may'] },
-        { key: 'jun', keys: ['มิ.ย.', 'มิย', 'มิถุนา', 'jun'] },
-        { key: 'jul', keys: ['ก.ค.', 'กค', 'กรกฎา', 'jul'] },
-        { key: 'aug', keys: ['ส.ค.', 'สค', 'สิงหา', 'aug'] },
-        { key: 'sep', keys: ['ก.ย.', 'กย', 'กันยา', 'sep'] },
-      ];
-      for (const item of mapList) {
-        if (item.keys.some((k) => lower.includes(k))) return item.key;
-      }
-      return null;
-    }
-
-    function syncMemberEarnedToAnnual(member) {
-      const targetMonthKey = resolveMonthKeyFromLabel(state.monthLabels.current);
-      if (!targetMonthKey) return;
-      if (!member.monthlyHistory) {
-        member.monthlyHistory = { oct: 0, nov: 0, dec: 0, jan: 0, feb: 0, mar: 0, apr: 0, may: 0, jun: 0, jul: 0, aug: 0, sep: 0 };
-      }
-      const hasCurr = member.currentMonthTotal !== '' && member.currentMonthTotal !== null && member.currentMonthTotal !== undefined;
-      const currVal = hasCurr ? Number(member.currentMonthTotal) || 0 : 0;
-      const prevVal = Number(member.prevMonthTotal) || 0;
-      const earned = hasCurr ? Math.max(0, currVal - prevVal) : 0;
-      member.monthlyHistory[targetMonthKey] = earned;
-    }
-
     function escapeHtml(str) {
       if (str === null || str === undefined) return '';
       return String(str)
@@ -624,10 +627,10 @@
     };
 
     window.manualSaveAll = async () => {
-      state.members.forEach((m) => syncMemberEarnedToAnnual(m));
+      syncEarnedToAnnualHistory();
       await persistState();
       renderApp();
-      showToast('บันทึกข้อมูลและอัปเดตยอดสะสม 12 เดือนเรียบร้อยแล้ว!');
+      showToast('บันทึกข้อมูลทั้งหมดลงระบบเรียบร้อยแล้ว!');
     };
 
     window.setSearchQuery = (val) => {
@@ -643,7 +646,7 @@
     window.updateMonthLabel = (key, val) => {
       state.monthLabels[key] = val;
       if (key === 'current') {
-        state.members.forEach((m) => syncMemberEarnedToAnnual(m));
+        syncEarnedToAnnualHistory();
       }
       persistState();
     };
@@ -665,25 +668,29 @@
       }
 
       if (field === 'prevMonthTotal' || field === 'currentMonthTotal') {
-        syncMemberEarnedToAnnual(m);
-        const earnedEl = document.getElementById(`earned_${id}`);
-        const totalEl = document.getElementById(`total_${id}`);
         const hasCurr = m.currentMonthTotal !== '' && m.currentMonthTotal !== null && m.currentMonthTotal !== undefined;
         const currVal = hasCurr ? Number(m.currentMonthTotal) || 0 : 0;
         const prevVal = Number(m.prevMonthTotal) || 0;
         const earned = hasCurr ? Math.max(0, currVal - prevVal) : 0;
+
+        const targetMonthKey = resolveMonthKey(state.monthLabels.current);
+        if (targetMonthKey) {
+          if (!m.monthlyHistory) {
+            m.monthlyHistory = { oct: 0, nov: 0, dec: 0, jan: 0, feb: 0, mar: 0, apr: 0, may: 0, jun: 0, jul: 0, aug: 0, sep: 0 };
+          }
+          m.monthlyHistory[targetMonthKey] = earned;
+        }
+
+        const earnedEl = document.getElementById(`earned_${id}`);
         if (earnedEl) earnedEl.textContent = `+${earned.toLocaleString()}`;
-        if (totalEl) {
-          const hist = m.monthlyHistory || {};
-          const annualSum = MONTHS_FISCAL.reduce((sum, mo) => sum + (Number(hist[mo.key]) || 0), 0);
+
+        const totalEl = document.getElementById(`total_${id}`);
+        if (totalEl && m.monthlyHistory) {
+          const annualSum = MONTHS_FISCAL.reduce((sum, mo) => sum + (Number(m.monthlyHistory[mo.key]) || 0), 0);
           totalEl.textContent = annualSum.toLocaleString();
         }
       }
-      persistState();
-    };
 
-    window.updateRewardSlotHeader = (slotKey, val) => {
-      state.rewardSlotMonths[slotKey] = val;
       persistState();
     };
 
@@ -743,6 +750,88 @@
       showToast('เคลียร์ข้อมูลช่องรางวัลเรียบร้อยแล้ว');
     };
 
+    window.openRewardAddModal = () => {
+      state.rewardAddModal = true;
+      renderApp();
+    };
+
+    window.closeRewardAddModal = () => {
+      state.rewardAddModal = false;
+      renderApp();
+    };
+
+    window.addMemberToRewardList = (id) => {
+      const m = state.members.find((item) => item.id === id);
+      if (!m) return;
+      m.inRewardList = true;
+      if (!m.rewardSlots || m.rewardSlots.length === 0) {
+        m.rewardSlots = [
+          { slotIndex: 1, monthLabel: '', eggs: 0, cookies: 0, claimed: false, rewardType: 'egg', updatedAt: '' },
+          { slotIndex: 2, monthLabel: '', eggs: 0, cookies: 0, claimed: false, rewardType: 'egg', updatedAt: '' },
+          { slotIndex: 3, monthLabel: '', eggs: 0, cookies: 0, claimed: false, rewardType: 'egg', updatedAt: '' }
+        ];
+      }
+      state.rewardAddModal = false;
+      persistState();
+      showToast(`เพิ่ม ${m.ign} (${m.nickname}) เข้าตารางรางวัลแล้ว`);
+    };
+
+    window.submitCustomRewardMember = (e) => {
+      e.preventDefault();
+      const nickname = document.getElementById('rwNickname').value.trim();
+      const ign = document.getElementById('rwIgn').value.trim();
+      if (!nickname || !ign) {
+        showToast('กรุณากรอกชื่อเล่นและชื่อตัวละคร', 'error');
+        return;
+      }
+      const existing = state.members.find((item) => item.ign.toLowerCase() === ign.toLowerCase());
+      if (existing) {
+        existing.inRewardList = true;
+        showToast(`ดึงชื่อ ${existing.ign} เข้าตารางรางวัลแล้ว`);
+      } else {
+        state.members.push({
+          id: 'm_' + Date.now(),
+          nickname,
+          ign,
+          birthday: '',
+          status: 'ปกติ',
+          inRewardList: true,
+          prevPrevTotal: 0,
+          prevMonthTotal: 0,
+          currentMonthTotal: '',
+          prevRank: null,
+          monthlyHistory: { oct: 0, nov: 0, dec: 0, jan: 0, feb: 0, mar: 0, apr: 0, may: 0, jun: 0, jul: 0, aug: 0, sep: 0 },
+          rewardSlots: [
+            { slotIndex: 1, monthLabel: '', eggs: 0, cookies: 0, claimed: false, rewardType: 'egg', updatedAt: '' },
+            { slotIndex: 2, monthLabel: '', eggs: 0, cookies: 0, claimed: false, rewardType: 'egg', updatedAt: '' },
+            { slotIndex: 3, monthLabel: '', eggs: 0, cookies: 0, claimed: false, rewardType: 'egg', updatedAt: '' }
+          ]
+        });
+        showToast(`เพิ่ม ${ign} (${nickname}) เข้าตารางรางวัลเรียบร้อยแล้ว`);
+      }
+      state.rewardAddModal = false;
+      persistState();
+      renderApp();
+    };
+
+    window.removeMemberFromRewardList = (id) => {
+      const m = state.members.find((item) => item.id === id);
+      if (!m) return;
+      m.inRewardList = false;
+      if (m.rewardSlots) {
+        m.rewardSlots.forEach((s) => {
+          s.monthLabel = '';
+          s.eggs = 0;
+          s.cookies = 0;
+          s.claimed = false;
+          s.rewardType = 'egg';
+          s.updatedAt = '';
+        });
+      }
+      persistState();
+      showToast(`นำ ${m.ign} ออกจากตารางรางวัลแล้ว (ข้อมูลสมาชิกหลักยังอยู่ครบ)`);
+    };
+
     window.openMemberModal = (id = null) => {
       if (id) {
         const found = state.members.find((m) => m.id === id);
@@ -786,26 +875,32 @@
         return;
       }
 
+      const earnedNow = currentMonthTotal === '' ? 0 : Math.max(0, Number(currentMonthTotal) - prevMonthTotal);
+      const targetMonthKey = resolveMonthKey(state.monthLabels.current);
+
       if (state.memberModal.mode === 'add') {
-        const newMember = {
+        const newHist = { oct: 0, nov: 0, dec: 0, jan: 0, feb: 0, mar: 0, apr: 0, may: 0, jun: 0, jul: 0, aug: 0, sep: 0 };
+        if (targetMonthKey && currentMonthTotal !== '') {
+          newHist[targetMonthKey] = earnedNow;
+        }
+        state.members.push({
           id: 'm_' + Date.now(),
           nickname,
           ign,
           birthday,
           status,
+          inRewardList: false,
           prevPrevTotal: 0,
           prevMonthTotal,
           currentMonthTotal,
           prevRank: prevRankRaw ? parseInt(prevRankRaw, 10) : null,
-          monthlyHistory: { oct: 0, nov: 0, dec: 0, jan: 0, feb: 0, mar: 0, apr: 0, may: 0, jun: 0, jul: 0, aug: 0, sep: 0 },
+          monthlyHistory: newHist,
           rewardSlots: [
             { slotIndex: 1, monthLabel: '', eggs: 0, cookies: 0, claimed: false, rewardType: 'egg', updatedAt: '' },
             { slotIndex: 2, monthLabel: '', eggs: 0, cookies: 0, claimed: false, rewardType: 'egg', updatedAt: '' },
             { slotIndex: 3, monthLabel: '', eggs: 0, cookies: 0, claimed: false, rewardType: 'egg', updatedAt: '' }
           ]
-        };
-        syncMemberEarnedToAnnual(newMember);
-        state.members.push(newMember);
+        });
         showToast(`เพิ่มสมาชิก ${nickname} (${ign}) เรียบร้อยแล้ว`);
       } else {
         const target = state.members.find((m) => m.id === state.memberModal.member.id);
@@ -817,7 +912,10 @@
           target.prevRank = prevRankRaw ? parseInt(prevRankRaw, 10) : null;
           target.prevMonthTotal = prevMonthTotal;
           target.currentMonthTotal = currentMonthTotal;
-          syncMemberEarnedToAnnual(target);
+          if (targetMonthKey && currentMonthTotal !== '') {
+            if (!target.monthlyHistory) target.monthlyHistory = {};
+            target.monthlyHistory[targetMonthKey] = earnedNow;
+          }
         }
         showToast('บันทึกการแก้ไขข้อมูลสมาชิกแล้ว');
       }
@@ -995,7 +1093,7 @@
               birthdayMembers.length === 0
                 ? `<div class="text-center py-4 text-xs text-purple-800/80">
                     ยังไม่มีรายชื่อสมาชิกที่เกิดในเดือน${escapeHtml(currentMonthObj.full)}<br/>
-                    <span class="text-[11px] text-slate-500">(แอดมินสามารถเพิ่มวันเกิดได้ที่หน้ารายละเอียดสมาชิก)</span>
+                    <span class="text-[11px] text-slate-500">(สมาชิกสามารถกรอกวันเกิดได้ที่หน้ารายละเอียดสมาชิก)</span>
                   </div>`
                 : birthdayMembers
                     .map(
@@ -1300,7 +1398,7 @@
                 👥 รายละเอียดคะแนนโดยรวมของสมาชิกทุกคน (${filtered.length} คน)
               </h2>
               <p class="text-xs sm:text-sm text-slate-600 mt-1">
-                เปรียบเทียบแต้มสะสม 2 เดือนล่าสุด เพื่อคำนวณ "แต้มที่ทำได้" ในรอบเดือนปัจจุบันอัตโนมัติ
+                เปรียบเทียบแต้มสะสม 2 เดือนล่าสุด เพื่อคำนวณ "แต้มที่ทำได้" และซิงค์ลงตารางสะสม 12 เดือนอัตโนมัติ
               </p>
             </div>
 
@@ -1332,7 +1430,7 @@
             state.isAdmin
               ? `<div class="p-4 rounded-2xl bg-purple-100/70 border border-purple-200 flex flex-wrap items-center justify-between gap-4">
                   <div class="text-xs sm:text-sm text-purple-950 font-bold">
-                    ตั้งค่าชื่อหัวคอลัมน์ 2 เดือนล่าสุด (กรอกตัวเลขในตาราง ระบบจะคำนวณแต้มที่ทำได้ให้อัตโนมัติ):
+                    ตั้งค่าชื่อหัวคอลัมน์ 2 เดือนล่าสุด (กรอกตัวเลขในตาราง ระบบจะคำนวณแต้มที่ทำได้และอัปเดตลงตาราง 12 เดือนให้อัตโนมัติ):
                   </div>
                   <div class="flex flex-wrap items-center gap-3">
                     <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700">
@@ -1386,7 +1484,7 @@
                             <span class="text-xs select-none">🎂</span>
                             <input
                               type="text"
-                              placeholder="15 ธ.ค."
+                              placeholder="ใส่วันเกิด"
                               value="${escapeHtml(m.birthday || '')}"
                               onchange="updateMemberInline('${m.id}', 'birthday', this.value)"
                               class="w-[68px] bg-transparent text-center text-xs font-bold text-purple-950 placeholder-pink-400 focus:outline-none"
@@ -1552,7 +1650,13 @@
 
     function renderRewardsTab(data) {
       const { enriched } = data;
-      const eligibleMembers = enriched.filter((m) => !m.excluded);
+      const eligibleMembers = enriched.filter((m) => {
+        if (m.excluded) return false;
+        if (m.inRewardList === true) return true;
+        if (m.inRewardList === false) return false;
+        const slots = m.rewardSlots || [];
+        return slots.some((s) => (Number(s.eggs) || 0) > 0 || (Number(s.cookies) || 0) > 0);
+      });
 
       return `
         <section class="space-y-6">
@@ -1569,11 +1673,14 @@
                   </p>
                 </div>
               </div>
-              ${
-                state.isAdmin
-                  ? `<button onclick="openRuleModal('rewards')" class="px-3.5 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-950 text-xs font-bold">✏️ แก้ไขกติการางวัล</button>`
-                  : ''
-              }
+              <div class="flex flex-wrap items-center gap-2">
+                ${
+                  state.isAdmin
+                    ? `<button onclick="openRewardAddModal()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold shadow-sm transition">+ เพิ่มรายชื่อรับรางวัล</button>
+                       <button onclick="openRuleModal('rewards')" class="px-3.5 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-950 text-xs sm:text-sm font-bold transition">✏️ แก้ไขกติการางวัล</button>`
+                    : ''
+                }
+              </div>
             </div>
 
             <!-- 10 Prize Tiers -->
@@ -1623,12 +1730,13 @@
                       .join('')}
                     <th class="py-4 px-4 text-right text-emerald-800">รับไปแล้ว (แยกประเภท)</th>
                     <th class="py-4 px-4 text-right text-amber-800">รางวัลคงเหลือ (ไข่ / คุ้กกี้)</th>
+                    ${state.isAdmin ? '<th class="py-4 px-3 text-center">จัดการ</th>' : ''}
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-pink-100 text-sm bg-white/65">
                   ${
                     eligibleMembers.length === 0
-                      ? `<tr><td colspan="6" class="py-8 text-center text-slate-500">ยังไม่มีรายชื่อสมาชิกในตารางรางวัล</td></tr>`
+                      ? `<tr><td colspan="${state.isAdmin ? 7 : 6}" class="py-8 text-center text-slate-500">ยังไม่มีรายชื่อในตารางสะสมรางวัล (แอดมินสามารถกดปุ่ม "+ เพิ่มรายชื่อรับรางวัล" ด้านบนได้)</td></tr>`
                       : eligibleMembers
                           .map((m, idx) => {
                             const slots = m.rewardSlots || [
@@ -1749,6 +1857,15 @@
                                   <div class="font-extrabold text-amber-800 text-base">🥚 ${remEggs.toLocaleString()} ฟอง</div>
                                   <div class="text-xs font-bold text-purple-700">หรือ 🍪 ${remCookies.toLocaleString()} คุ้กกี้</div>
                                 </td>
+                                ${
+                                  state.isAdmin
+                                    ? `<td class="py-4 px-3 text-center">
+                                        <button onclick="removeMemberFromRewardList('${m.id}')" title="ลบชื่อออกจากตารางรางวัล" class="px-2.5 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold transition">
+                                          🗑️ ลบชื่อ
+                                        </button>
+                                      </td>`
+                                    : ''
+                                }
                               </tr>
                             `;
                           })
@@ -1764,6 +1881,63 @@
 
     function renderModals() {
       let html = '';
+
+      if (state.rewardAddModal) {
+        const availableMembers = state.members.filter((m) => !isMemberExcluded(m) && !m.inRewardList);
+        html += `
+          <div class="fixed inset-0 z-50 bg-purple-950/40 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="w-full max-w-lg rounded-3xl bg-white/95 border-2 border-amber-300 p-6 shadow-2xl space-y-5">
+              <div class="flex items-center justify-between border-b border-pink-200 pb-3">
+                <h3 class="text-lg font-extrabold text-purple-950">🎁 เพิ่มรายชื่อเข้าตารางรางวัล / สะสมรางวัล</h3>
+                <button onclick="closeRewardAddModal()" class="w-8 h-8 rounded-full bg-pink-100 text-pink-900 font-bold">✕</button>
+              </div>
+
+              <div class="space-y-2">
+                <label class="block text-xs font-bold text-purple-900">เลือกจากรายชื่อสมาชิกในกิลด์ (${availableMembers.length} คน):</label>
+                <div class="max-h-48 overflow-y-auto rounded-2xl border border-pink-200 divide-y divide-pink-100 bg-pink-50/40">
+                  ${
+                    availableMembers.length === 0
+                      ? `<div class="p-4 text-center text-xs text-slate-500">สมาชิกทั้งหมดอยู่ในตารางรางวัลแล้ว หรือยังไม่มีรายชื่อในระบบ</div>`
+                      : availableMembers
+                          .map(
+                            (am) => `
+                            <div class="flex items-center justify-between px-3.5 py-2 hover:bg-white transition">
+                              <div>
+                                <span class="font-extrabold text-purple-950 text-sm">${escapeHtml(am.ign)}</span>
+                                <span class="text-xs text-slate-500 ml-1.5">(${escapeHtml(am.nickname)})</span>
+                              </div>
+                              <button type="button" onclick="addMemberToRewardList('${am.id}')" class="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-sm">
+                                + เพิ่มชื่อนี้
+                              </button>
+                            </div>
+                          `
+                          )
+                          .join('')
+                  }
+                </div>
+              </div>
+
+              <form onsubmit="submitCustomRewardMember(event)" class="pt-3 border-t border-pink-200 space-y-3">
+                <div class="text-xs font-bold text-slate-700">หรือพิมพ์เพิ่มรายชื่อใหม่ (ระบบจะเพิ่มเข้าฐานข้อมูลให้อัตโนมัติ):</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">ชื่อเล่น *</label>
+                    <input id="rwNickname" type="text" required placeholder="เช่น โอ๊ต" class="w-full px-3 py-2 rounded-xl bg-pink-50/60 border border-pink-300 text-sm text-purple-950" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">ชื่อตัวละคร (IGN) *</label>
+                    <input id="rwIgn" type="text" required placeholder="เช่น OΛТΛZ" class="w-full px-3 py-2 rounded-xl bg-pink-50/60 border border-pink-300 text-sm text-purple-950" />
+                  </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                  <button type="button" onclick="closeRewardAddModal()" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-700 text-sm font-bold">ปิดหน้าต่าง</button>
+                  <button type="submit" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-bold">+ เพิ่มรายชื่อใหม่</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        `;
+      }
 
       if (state.showAdminModal) {
         html += `
