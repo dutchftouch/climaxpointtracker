@@ -431,9 +431,9 @@
         const currVal = hasCurr ? Number(m.currentMonthTotal) || 0 : 0;
         const prevVal = Number(m.prevMonthTotal) || 0;
         const earnedThisMonth = hasCurr ? Math.max(0, currVal - prevVal) : 0;
-        const displayTotal = hasCurr ? currVal : prevVal;
         const hist = m.monthlyHistory || {};
         const annualSum = MONTHS_FISCAL.reduce((sum, mo) => sum + (Number(hist[mo.key]) || 0), 0);
+        const displayTotal = annualSum;
         const excluded = isMemberExcluded(m);
         return { ...m, earnedThisMonth, displayTotal, annualSum, excluded };
       });
@@ -449,8 +449,8 @@
         }));
 
       const annualAchievers = enriched
-        .filter((m) => !m.excluded && (m.displayTotal >= 45000 || m.annualSum >= 45000))
-        .sort((a, b) => b.displayTotal - a.displayTotal);
+        .filter((m) => !m.excluded && m.annualSum >= 45000)
+        .sort((a, b) => b.annualSum - a.annualSum);
 
       const totalGuildPoints = enriched.reduce((sum, m) => sum + m.earnedThisMonth, 0);
 
@@ -607,14 +607,11 @@
       persistState();
       if (field === 'prevMonthTotal' || field === 'currentMonthTotal') {
         const earnedEl = document.getElementById(`earned_${id}`);
-        const totalEl = document.getElementById(`total_${id}`);
         const hasCurr = m.currentMonthTotal !== '' && m.currentMonthTotal !== null && m.currentMonthTotal !== undefined;
         const currVal = hasCurr ? Number(m.currentMonthTotal) || 0 : 0;
         const prevVal = Number(m.prevMonthTotal) || 0;
         const earned = hasCurr ? Math.max(0, currVal - prevVal) : 0;
-        const displayTotal = hasCurr ? currVal : prevVal;
         if (earnedEl) earnedEl.textContent = `+${earned.toLocaleString()}`;
-        if (totalEl) totalEl.textContent = displayTotal.toLocaleString();
       }
     };
 
